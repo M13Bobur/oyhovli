@@ -133,6 +133,7 @@ button.round {
   touch-action: none;
 }
 
+button.round.hug { font-size: 0.65rem; }
 button.round.jump { width: 84px; height: 84px; margin-bottom: 14px; }
 
 button {
@@ -231,6 +232,13 @@ dialog.card {
   pointer-events: auto;
   touch-action: pan-y;
 }
+dialog.card:focus { outline: none; }
+/* Klaviatura ochiq: oyna uning ustidagi ko'rinadigan joyga sig'adi. */
+dialog.card[data-keyboard] {
+  inset: var(--view-top) 0 auto;
+  margin: 8px auto;
+  max-height: calc(var(--view-height) - 16px);
+}
 dialog.card::backdrop { background: rgb(60 45 38 / 0.5); }
 
 /* Past gorizontal ekranda asosiy tugma ko'rinib tursin. */
@@ -274,6 +282,12 @@ dialog.card::backdrop { background: rgb(60 45 38 / 0.5); }
   pointer-events: none;
 }
 
+/* Tik ekranda uchta tugma joystikka tegadi: quchoqlash sakrash ustiga chiqadi. */
+@media (max-width: 480px) {
+  .actions .hug { position: absolute; right: 6px; bottom: 112px; }
+  main:has(.actions .hug) .garden-hint { bottom: calc(env(safe-area-inset-bottom) + 212px); }
+}
+
 .plant-picker { display: grid; gap: 14px; }
 .plant-picker h3 { margin: 0 0 6px; font-size: 0.9rem; }
 .plant-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
@@ -300,6 +314,15 @@ dialog.card::backdrop { background: rgb(60 45 38 / 0.5); }
 }
 
 .letters { width: min(560px, calc(100% - 24px)); }
+/* Yotiq telefonda klaviatura bilan: faqat yozuv maydoni va yonida tugmalar. */
+.letters[data-keyboard='tight'] { width: min(540px, calc(100% - 24px)); padding: 8px; border-radius: 18px; }
+.letters[data-keyboard='tight'] > :not(form),
+.letters[data-keyboard='tight'] .hint { display: none; }
+.letters[data-keyboard='tight'] form { grid-template-columns: 1fr auto; gap: 8px; }
+.letters[data-keyboard='tight'] .field { gap: 0; font-size: 0; }
+.letters[data-keyboard='tight'] textarea { height: 100%; min-height: 0; }
+.letters[data-keyboard='tight'] .error { grid-column: 1 / -1; grid-row: 1; }
+.letters[data-keyboard='tight'] .row { flex-direction: column; align-items: stretch; }
 .row.spread { justify-content: space-between; }
 .letter-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .letter { padding: 12px 14px; border-radius: 16px; background: #fbe6e2; }

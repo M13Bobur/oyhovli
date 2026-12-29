@@ -1,6 +1,17 @@
-export const GAME = {
-  minDpr: 1,
-  maxDpr: 1.5,
+/** Tasvir tiniqligi: 2 dan boshlanadi, telefon ulgursa oshadi, ulgurmasa pasayadi (src/game/quality.ts). */
+export const QUALITY = {
+  steps: [1, 1.5, 2],
+  startDpr: 2,
+  maxDpr: 2.5,
+  /** Bitta o'lchov oynasi; boshidagi `warmup` tasi hisobga olinmaydi. */
+  windowMs: 2000,
+  warmup: 2,
+  slowFps: 40,
+  fastFps: 55,
+  /** Tiniqlik aybdor bo'lmasa, shundan past tezlikkina sekin hisoblanadi. */
+  steadyFps: 26,
+  /** Pasaytirish foydali deb topilishi uchun tezlik shuncha marta oshishi kerak. */
+  gain: 1.15,
 } as const
 
 /** Model birligidan metrga: personaj bo'yi. */

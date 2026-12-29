@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
-import { Canvas, useThree } from '@react-three/fiber'
-import { PerformanceMonitor } from '@react-three/drei/core/PerformanceMonitor'
+import { useEffect, useRef, useState } from 'react'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { NoToneMapping } from 'three'
-import { GAME } from '../config/game'
+import { QUALITY } from '../config/game'
+import { createQuality, type Quality } from '../game/quality'
 import { uz } from '../texts/uz'
 import { Garden } from '../world/Garden'
 import { House } from '../world/House'
@@ -28,10 +28,31 @@ function BakeOnce() {
   return null
 }
 
+/** Haqiqiy FPS ni o'lchab turadi. Uzoq to'xtash (boshqa ilovaga o'tish) hisobga olinmaydi. */
+function QualityMonitor({ sample }: { sample: (fps: number) => void }) {
+  const span = useRef({ since: 0, last: 0, frames: 0 })
+  useFrame(() => {
+    const now = performance.now()
+    const s = span.current
+    if (now - s.last > 1000) span.current = { since: now, last: now, frames: 0 }
+    else {
+      s.last = now
+      s.frames++
+      if (now - s.since < QUALITY.windowMs) return
+      sample((s.frames * 1000) / (now - s.since))
+      span.current = { since: now, last: now, frames: 0 }
+    }
+  })
+  return null
+}
+
 export function GameCanvas() {
-  const [dpr, setDpr] = useState<number>(Math.min(window.devicePixelRatio, GAME.maxDpr))
-  /** Kuchsiz telefon: avval tiniqlik, u yetmasa o't-o'lan kamayadi. */
-  const [lite, setLite] = useState(false)
+  const [quality] = useState(() => createQuality(window.devicePixelRatio))
+  const [{ dpr, lite }, setQuality] = useState<Quality>(quality.read)
+  const sample = (fps: number) => {
+    const next = quality.sample(fps)
+    if (next.dpr !== dpr || next.lite !== lite) setQuality(next)
+  }
   return (
     <Canvas
       className="scene"
@@ -43,7 +64,7 @@ export function GameCanvas() {
       <fog attach="fog" args={[HORIZON, 38, 190]} />
       <hemisphereLight args={['#eaf3ff', '#c9c39a', 1.95]} />
       <directionalLight position={SUN} intensity={2.7} color="#ffe9c8" />
-      <PerformanceMonitor onDecline={() => (dpr > GAME.minDpr ? setDpr(GAME.minDpr) : setLite(true))} />
+      <QualityMonitor sample={sample} />
       <Sky />
       <Scenery lite={lite} />
       <Yard lite={lite} />

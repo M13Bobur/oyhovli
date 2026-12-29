@@ -32,7 +32,7 @@ export function ProfileScreen() {
         <div className="columns">
           <div className="stack">
             <div className="character-preview" aria-hidden="true">
-              <Canvas dpr={[1, 1.5]} camera={{ position: [0, 1, 3.2], fov: 32 }} gl={{ toneMapping: NoToneMapping }} onCreated={({ camera }) => camera.lookAt(0, 0.72, 0)}>
+              <Canvas dpr={[1, 2.5]} camera={{ position: [0, 1, 3.2], fov: 32 }} gl={{ toneMapping: NoToneMapping }} onCreated={({ camera }) => camera.lookAt(0, 0.72, 0)}>
                 <hemisphereLight args={['#f3f8ff', '#e6dcc4', 2.35]} />
                 <directionalLight position={[2, 4, 4]} intensity={1.9} color="#ffe6c4" />
                 <CharacterView characterId={characterId} animation={animation} />

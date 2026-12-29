@@ -56,13 +56,13 @@ Foydalanuvchi bilan o'zbek tilida (lotin) gaplash. To'liq reja va baza sxemasi: 
 - Gorizontal ekran asosiy, vertikal ham ishlaydi. To'liq ekran tugmasi brauzer qo'llamasa ko'rinmaydi.
 - Ekranlar `src/stores/session.ts` dagi `stage` bo'yicha almashadi (`src/App.tsx`). Juftlashguncha faqat taklif ekrani ko'rinadi. three.js faqat profil va o'yin ekranida yuklanadi: `App`, `session`, `net` dan `characters/` yoki `scene/` import qilinmaydi.
 - PWA: `vite.config.ts` da vite-plugin-pwa. Faqat o'yin fayllari keshlanadi, Supabase javoblari emas. Yangi versiya ilova yopilib ochilganda almashadi, o'yin o'rtasida yangilanmaydi. Ikonka manbasi `public/icon.svg`, PNG'lar undan chizilgan.
-- Sahna: ~77 chizish buyrug'i, ~130 ming uchburchak (chegara: 80 va 180 ming). FPS 40 dan tushsa avval DPR 1, keyin o't, buta va o'rmon daraxtlarining yarmi (`lite`).
+- Sahna: ~77 chizish buyrug'i, ~130 ming uchburchak (chegara: 80 va 180 ming). Tiniqlik `src/game/quality.ts` da: DPR 2 dan boshlanadi, 2.5 gacha oshadi, FPS 40 dan tushsa pasayadi; foydasi bo'lmasa (iPhone quvvat tejash rejimi 30 FPS) qaytariladi; oxirgi chora: o't, buta va o'rmon daraxtlarining yarmi (`lite`).
 - Teksturalar (`src/world/textures.ts`) telefonda canvas'da chiziladi, rasm yuklanmaydi. Umumiy materiallar `src/world/materials.ts` da, o'simliklar `src/world/plants.ts` da.
 - Quyosh soyasi: `bakeGroundShade` sahna ochilganda `castShadow` belgili narsalarni yerga bir marta chizadi, real vaqtli soya emas. Yangi katta narsaga `castShadow` qo'yiladi; ustiga soya tushadigan yer materiali `onGround` orqali. Yo'nalish `src/world/sun.ts` da.
 - Qo'shni uylar uyning o'z geometriyasi, faqat nusxasi. Oyna tashqaridan to'q, ichkaridan shaffof.
 - 12 ta ekish joyi uchta baland egatda (egat boshiga 4 ta, o'rtada), raqamlari o'zgarmagan: baza o'zgarishsiz. Egatlarda faqat o'yinchilar ekkan narsa turadi, tayyor ekin qo'yilmaydi.
 - Joylash: Cloudflare Pages, `dist` qo'lda yuklanadi, sarlavhalar `public/_headers` da.
-- FPS faqat manzilga `?fps` qo'shilganda ko'rinadi.
+- FPS va joriy tiniqlik (masalan `60 FPS · 2.5x`) faqat manzilga `?fps` qo'shilganda ko'rinadi.
 - Baza: `supabase/migrations`. Har jadvalda RLS va aniq `grant`; standart ruxsatlarga tayanilmaydi. Yozish `security definer` funksiyalar orqali, faqat profil yaratish to'g'ridan-to'g'ri. Qo'llangan migratsiya o'zgartirilmaydi, yangi fayl qo'shiladi.
 - RLS testlari `supabase/tests` da haqiqiy Postgres (PGlite) ustida `npm test` bilan yuradi. Yangi jadvalga test shart.
 - Jonli kanal: `src/net/room.ts` (ulanish, 1–15 s oraliqda qayta ulanish), `src/stores/partner.ts` (onlayn holat, quchoqlash). Kanal `couple:<id>`, ruxsat `realtime.messages` siyosatida. Uzilganda kanal butunlay yopilib, yangisi ochiladi.
@@ -77,5 +77,6 @@ Foydalanuvchi bilan o'zbek tilida (lotin) gaplash. To'liq reja va baza sxemasi: 
 - Yig'ish: faqat pishgan sabzavot (`harvest_flower`), ikkalasi ham yig'a oladi, joy darhol bo'shaydi. Yetilish vaqti (48 soat) bazada va `src/game/growth.ts` da bir xil bo'lishi shart. Gullar yig'ilmaydi, hosil sanalmaydi.
 - Baza `garden_changed` va `letters_changed` signalini ma'lumotsiz yuboradi; telefon ro'yxatni qayta o'qiydi, qayta ulanganda ham.
 - Xat: 1–1000 belgi, kuniga 100 tagacha. O'chirish va tahrirlash yo'q. Oynada ko'ringan xat o'qilgan hisoblanadi.
-- Modal oynalar `src/ui/Dialog.tsx` orqali.
+- Modal oynalar `src/ui/Dialog.tsx` orqali: ochilganda maydon tanlanmaydi (klaviatura o'zi chiqmasin), klaviatura ochilsa oyna ko'rinadigan joyga sig'adi (`visualViewport`), yopilganda va forma yuborilganda fokus olinadi, aks holda iPhone klaviatura paneli o'yin ustida qoladi.
+- iPhone brauzerida to'liq ekran yo'q: o'yin "Bosh ekranga qo'shish" orqali to'liq ekranda ochiladi.
 - Pozitsiya standart 5 Hz: bepul tarifda butun loyihaga sekundiga 100 xabar.

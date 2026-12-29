@@ -13,7 +13,7 @@ function paint(size: number, draw: (ctx: Ctx, size: number, random: () => number
   const texture = new CanvasTexture(canvas)
   texture.colorSpace = SRGBColorSpace
   texture.wrapS = texture.wrapT = RepeatWrapping
-  texture.anisotropy = 4
+  texture.anisotropy = 8
   return texture
 }
 

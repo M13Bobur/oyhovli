@@ -77,7 +77,7 @@ oyin/
 
 **Uy.** To'liq devorlar, eshik, derazalar, shift va tom. Hovli uyni o'rab turadi, atrofida uzoq manzara va osmon.
 
-**Unumdorlik.** DPR 1–1.5. Soya o'rniga yerdagi yumshoq dog'. O't, panjara, gullar instancing bilan. Har kadrdagi pozitsiya React state'ga emas, ref'ga yoziladi. Maqsad: birinchi yuklanish 2 MB dan kam (talab 10 MB).
+**Unumdorlik.** DPR 1–2.5, telefon kuchiga moslashadi. Soya o'rniga yerdagi yumshoq dog'. O't, panjara, gullar instancing bilan. Har kadrdagi pozitsiya React state'ga emas, ref'ga yoziladi. Maqsad: birinchi yuklanish 2 MB dan kam (talab 10 MB).
 
 ## 4. Baza sxemasi
 
