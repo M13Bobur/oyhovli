@@ -5,13 +5,13 @@ Foydalanuvchi bilan o'zbek tilida (lotin) gaplash. To'liq reja va baza sxemasi: 
 ## Holat
 
 - 0-bosqich: tasdiqlandi (2026-12-29).
-- 1-bosqich: qayta ishlandi (uchinchi shaxs kamerasi, joystik, yangi sahna). foydalanuvchi 2-bosqichga o'tishni tasdiqladi (2026-12-29). Haqiqiy telefonda FPS hali tasdiqlanmagan.
+- 1-bosqich: qayta ishlandi (uchinchi shaxs kamerasi, joystik, yangi sahna). foydalanuvchi 2-bosqichga o'tishni tasdiqladi (2026-12-29).
 - 2-bosqich: tayyor, haqiqiy Supabase'da ro'yxatdan o'tish va juftlashish ishladi (2026-12-29).
-- 3-bosqich: tayyor, haqiqiy Supabase'da sherik ko'rinishi tasdiqlandi (2026-12-29). Quchoqlash, qayta ulanish va telefondagi FPS bo'yicha foydalanuvchi hali xabar bermagan.
+- 3-bosqich: tayyor, haqiqiy Supabase'da sherik ko'rinishi tasdiqlandi (2026-12-29). Quchoqlash va qayta ulanish bo'yicha foydalanuvchi hali xabar bermagan.
 - 4-bosqich: kod tayyor, sinov serverida ikki oynada tekshirildi (2026-12-29). Haqiqiy Supabase'da `0003_gul_va_xat.sql` ishga tushirilishi va tekshirilishi kerak.
-- 5-bosqich: kod tayyor (2026-12-29). Edge'da o'rnatish talablari va oflayn ochilish tekshirildi. Qolgani: foydalanuvchi joylashi (`docs/JOYLASH.md`), haqiqiy telefonda o'rnatish va FPS.
+- 5-bosqich: kod tayyor (2026-12-29). Edge'da o'rnatish talablari va oflayn ochilish tekshirildi. Qolgani: foydalanuvchi joylashi (`docs/JOYLASH.md`), haqiqiy telefonda o'rnatish.
 - Rejadagi bosqichlar tugadi. Yangi funksiya faqat foydalanuvchi so'rasa. Joylash keyinga surilgan.
-- Hovli va uy foydalanuvchi bergan ikki rasm bo'yicha qayta ishlandi (2026-12-29): joylashuv shu rasmlardagidek saqlanadi. Telefondagi FPS tasdiqlanmagan.
+- Hovli va uy foydalanuvchi bergan ikki rasm bo'yicha qayta ishlandi (2026-12-29): joylashuv shu rasmlardagidek saqlanadi. Foydalanuvchi telefonida silliq ishladi (2026-12-29, aniq FPS raqami aytilmagan).
 
 ## Buyruqlar
 
