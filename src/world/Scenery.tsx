@@ -1,9 +1,10 @@
 import { Color, Float32BufferAttribute, PlaneGeometry, type Matrix4 } from 'three'
 import { matrix, vertexColorMaterial } from './geometry'
-import { Instances } from './Instances'
+import { Instances, Scattered } from './Instances'
 import { YARD } from './layout'
 import { bladeMaterial, lawnMaterial, leafMaterial } from './materials'
 import { forestCrown, forestTrunk, shrub } from './plants'
+import { DRAW } from './order'
 import { seeded } from './random'
 import { longGrass } from './grass'
 
@@ -73,12 +74,12 @@ const farTrees: Matrix4[] = Array.from({ length: 130 }, (_, i) => {
 export function Scenery({ lite }: { lite: boolean }) {
   return (
     <>
-      <mesh geometry={ground} material={lawnMaterial} position-y={-0.03} />
-      <Instances geometry={forestCrown} material={leafMaterial} matrices={farTrees} />
+      <mesh geometry={ground} material={lawnMaterial} position-y={-0.03} renderOrder={DRAW.lawn} />
+      <Scattered geometry={forestCrown} material={leafMaterial} renderOrder={DRAW.leaves} matrices={farTrees} />
       <Instances geometry={forestTrunk} material={vertexColorMaterial} matrices={trees} half={lite} castShadow />
-      <Instances geometry={forestCrown} material={leafMaterial} matrices={trees} half={lite} castShadow />
-      <Instances geometry={shrub} material={leafMaterial} matrices={bushes} half={lite} castShadow />
-      <Instances geometry={longGrass} material={bladeMaterial} matrices={grass} half={lite} />
+      <Scattered geometry={forestCrown} material={leafMaterial} renderOrder={DRAW.leaves} matrices={trees} half={lite} castShadow />
+      <Scattered geometry={shrub} material={leafMaterial} renderOrder={DRAW.leaves} matrices={bushes} half={lite} castShadow />
+      <Scattered geometry={longGrass} material={bladeMaterial} renderOrder={DRAW.ground} matrices={grass} half={lite} />
     </>
   )
 }

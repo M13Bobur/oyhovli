@@ -1,8 +1,9 @@
-import { useRef, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { CapsuleGeometry, ConeGeometry, IcosahedronGeometry, MeshLambertMaterial, type Group } from 'three'
 import type { AnimationName, CharacterModelProps } from '../types'
 import { phaseStep, swingAngle } from '../../game/gait'
+import { mergePieces } from './merge'
 import { locomotionPose, mixPose, POSES, smoothstep, type Pose } from './poses'
 
 const LOCOMOTION: ReadonlySet<AnimationName> = new Set(['idle', 'walk', 'run'])
@@ -76,6 +77,11 @@ export function Rig({ animation, look, earLeft, earRight, tail, face, outfit, sl
   const earR = useRef<Group>(null)
   const tailRef = useRef<Group>(null)
   const motion = useRef({ pose: null as Pose | null, from: null as Pose | null, kind: '', fade: 1, phase: 0, landing: 1 })
+
+  useLayoutEffect(() => {
+    const moving = [hips, legL, legR, armL, armR, tailRef, head, eyes, earL, earR].flatMap((r) => r.current ?? [])
+    return mergePieces(moving)
+  }, [])
 
   useFrame(({ clock }, delta) => {
     const t = clock.elapsedTime

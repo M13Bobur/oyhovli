@@ -36,7 +36,7 @@ export function applyFade(root: Object3D, opacity: number): void {
   if (!root.visible) return
   const meshes: Mesh[] = []
   root.traverse((node) => {
-    if (node instanceof Mesh && node.material !== depthOnly) meshes.push(node)
+    if (node instanceof Mesh && node.visible && node.material !== depthOnly) meshes.push(node)
   })
   const faded = opacity < 1
   for (const mesh of meshes) {

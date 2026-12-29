@@ -48,6 +48,11 @@ export function setLookActive(active: boolean): void {
   look.active = active
 }
 
+/** Boshqaruvga tegib turibdimi yoki hali o'qilmagan kirish bormi. */
+export const inputBusy = (): boolean =>
+  stick.x !== 0 || stick.y !== 0 || keys.size > 0 || look.active || look.dx !== 0 || look.dy !== 0 || look.zoom !== 1 ||
+  presses.jump || presses.action
+
 export type Press = keyof typeof presses
 
 export function press(name: Press): void {

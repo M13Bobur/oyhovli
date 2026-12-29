@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useMemo, useRef } from 'react'
 import { Color, type BufferGeometry, type InstancedMesh, type Material, type Matrix4 } from 'three'
 
 interface Props {
@@ -12,6 +12,18 @@ interface Props {
   castShadow?: boolean
   /** Kuchsiz telefonda faqat yarmi chiziladi. */
   half?: boolean
+}
+
+/**
+ * Hovli bo'ylab sochilgan narsalar to'rt tomonga bo'linadi: kamera orqasidagi bo'lak umuman chizilmaydi.
+ */
+export function Scattered({ matrices, ...rest }: Omit<Props, 'colors'>) {
+  const sides = useMemo(() => {
+    const parts: Matrix4[][] = [[], [], [], []]
+    for (const m of matrices) parts[(m.elements[12]! > 0 ? 1 : 0) + (m.elements[14]! > 2 ? 2 : 0)]!.push(m)
+    return parts.filter((part) => part.length > 0)
+  }, [matrices])
+  return sides.map((part, i) => <Instances key={i} matrices={part} {...rest} />)
 }
 
 /** Takroriy obyektlar bitta chizish buyrug'ida. */

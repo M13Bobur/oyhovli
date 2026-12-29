@@ -6,13 +6,14 @@ import {
   blobShadowMaterial, boxUv, matrix, mergeParts, outdoorShade, uprightUv, vertexColorMaterial, type Part,
 } from './geometry'
 import { shortGrass } from './grass'
-import { Instances } from './Instances'
+import { Instances, Scattered } from './Instances'
 import {
   bladeMaterial, bloomMaterial, foliageMaterial, lavenderMaterial, leafMaterial, shingleMaterial, soilMaterial, stoneMaterial, woodMaterial,
 } from './materials'
 import {
   appleCrown, apples, appleSpots, appleTrunk, billboard, coreColors, cores, heads, lavender, lavenders, POTS, shrub, shrubs,
 } from './plants'
+import { DRAW } from './order'
 import { seeded } from './random'
 
 const C = { fence: '#d27a44', post: '#a9552c', bed: '#dba05c', furniture: '#d08d4c', clay: '#c96a42', iron: '#2b2d31', canvas: '#ecd3b0' }
@@ -203,20 +204,20 @@ const shadows: Matrix4[] = [...Object.values(FURNITURE), bench].map((r) =>
 export function Yard({ lite }: { lite: boolean }) {
   return (
     <>
-      <mesh geometry={stones} material={stoneMaterial} position-y={-0.014} />
-      <mesh geometry={soil} material={soilMaterial} />
+      <mesh geometry={stones} material={stoneMaterial} position-y={-0.014} renderOrder={DRAW.ground} />
+      <mesh geometry={soil} material={soilMaterial} renderOrder={DRAW.ground} />
       <mesh geometry={planks} material={woodMaterial} castShadow />
       <mesh geometry={boards} material={woodMaterial} castShadow />
       <mesh geometry={shedRoof} material={shingleMaterial} castShadow />
       <mesh geometry={props} material={vertexColorMaterial} castShadow />
-      <Instances geometry={shortGrass} material={bladeMaterial} matrices={tufts} half={lite} />
+      <Scattered geometry={shortGrass} material={bladeMaterial} renderOrder={DRAW.ground} matrices={tufts} half={lite} />
       <Instances geometry={appleTrunk} material={vertexColorMaterial} matrices={appleSpots} castShadow />
       <Instances geometry={apples} material={vertexColorMaterial} matrices={appleSpots} />
-      <Instances geometry={appleCrown} material={leafMaterial} matrices={appleSpots} castShadow />
-      <Instances geometry={shrub} material={leafMaterial} matrices={shrubs} castShadow />
+      <Instances geometry={appleCrown} material={leafMaterial} renderOrder={DRAW.leaves} matrices={appleSpots} castShadow />
+      <Scattered geometry={shrub} material={leafMaterial} renderOrder={DRAW.leaves} matrices={shrubs} castShadow />
       <Instances geometry={coreGeometry} material={foliageMaterial} matrices={cores} colors={coreColors} castShadow />
-      <Instances geometry={billboard} material={bloomMaterial} matrices={heads.spots} colors={heads.colors} />
-      <Instances geometry={lavender} material={lavenderMaterial} matrices={lavenders} />
+      <Instances geometry={billboard} material={bloomMaterial} renderOrder={DRAW.leaves} matrices={heads.spots} colors={heads.colors} />
+      <Instances geometry={lavender} material={lavenderMaterial} renderOrder={DRAW.leaves} matrices={lavenders} />
       <Instances geometry={shadowGeometry} material={blobShadowMaterial} matrices={shadows} renderOrder={1} />
     </>
   )

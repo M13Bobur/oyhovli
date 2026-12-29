@@ -2,7 +2,7 @@
 export const QUALITY = {
   steps: [1, 1.5, 2],
   startDpr: 2,
-  maxDpr: 2.5,
+  maxDpr: 2.25,
   /** Bitta o'lchov oynasi; boshidagi `warmup` tasi hisobga olinmaydi. */
   windowMs: 2000,
   warmup: 2,
@@ -12,6 +12,16 @@ export const QUALITY = {
   steadyFps: 26,
   /** Pasaytirish foydali deb topilishi uchun tezlik shuncha marta oshishi kerak. */
   gain: 1.15,
+} as const
+
+/** Kadr chastotasi (src/game/pace.ts). Qizishni kamaytiradi: jim turganda ish ikki baravar oz. */
+export const PACE = {
+  activeFps: 60,
+  calmFps: 30,
+  /** Harakat tugagach shuncha vaqt to'liq tezlikda qoladi. */
+  tailMs: 500,
+  /** Sekundiga shundan oz siljish (metr yoki radian) harakat emas. */
+  stillSpeed: 0.05,
 } as const
 
 /** Model birligidan metrga: personaj bo'yi. */

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { QUALITY } from '../config/game'
 import { createQuality, type Quality } from './quality'
 
 const run = (ratio: number, fps: (q: Quality) => number, windows = 60) => {
@@ -10,7 +11,7 @@ const run = (ratio: number, fps: (q: Quality) => number, windows = 60) => {
 describe('tasvir sifati', () => {
   it('kuchli telefon eng tiniq darajaga chiqadi', () => {
     expect(createQuality(3).read()).toEqual({ dpr: 2, lite: false })
-    expect(run(3, () => 60)).toEqual({ dpr: 2.5, lite: false })
+    expect(run(3, () => 60)).toEqual({ dpr: QUALITY.maxDpr, lite: false })
     expect(run(2, () => 60).dpr).toBe(2)
     expect(run(1, () => 60).dpr).toBe(1)
   })
