@@ -203,7 +203,7 @@ Har bosqich oxirida typecheck, test va build bajariladi.
 1. Nom: Oyhovli.
 2. Kunlar juftlashgan kundan sanaladi.
 3. Biri chiqsa, umumiy gul va xatlar ikkalasi uchun o'chadi.
-4. Email tasdiqlash 1-versiyada o'chiq, parolni email orqali tiklash yo'q.
+4. Kirish Google va Apple bilan (`docs/KIRISH.md`). Email tasdiqlash 1-versiyada o'chiq, parolni email orqali tiklash yo'q.
 
 ## 9. Men qabul qilgan standartlar
 

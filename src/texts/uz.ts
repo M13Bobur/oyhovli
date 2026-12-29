@@ -90,7 +90,9 @@ export const uz = {
   },
   auth: {
     tagline: 'Ikkalangiz uchun sokin uy va hovli',
-    invited: 'Sizni juftlikka taklif qilishdi. Davom etish uchun akkaunt oching yoki kiring.',
+    invited: 'Sizni juftlikka taklif qilishdi. Davom etish uchun kiring.',
+    with: { google: 'Google bilan kirish', apple: 'Apple bilan kirish' },
+    byEmail: 'Eski akkauntim bor: email bilan kirish',
     email: 'Email',
     password: 'Parol',
     passwordHint: "Kamida 8 belgi. Parolni eslab qoling: hozircha uni tiklab bo'lmaydi.",
@@ -142,6 +144,7 @@ export const uz = {
   },
   errors: {
     wrongLogin: "Email yoki parol noto'g'ri.",
+    socialFailed: "Kirish tugamadi. Qayta urinib ko'ring.",
     emailTaken: 'Bu email bilan akkaunt bor. Kirish bo\'limidan kiring.',
     weakPassword: 'Parol juda oddiy. Uzunroq parol tanlang.',
     emailNotConfirmed: 'Email tasdiqlanmagan.',

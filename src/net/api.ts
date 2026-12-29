@@ -1,7 +1,8 @@
 import type { uz } from '../texts/uz'
 import type { Flower } from '../game/growth'
 import type { CreatedInvite } from './invite'
-import { supabase } from './supabase'
+import { PROVIDERS, type Provider } from './oauth'
+import { fetchAuthSettings, supabase } from './supabase'
 
 export type ErrorKey = keyof typeof uz.errors
 
@@ -53,6 +54,40 @@ export async function signUp(email: string, password: string): Promise<void> {
 
 export async function signIn(email: string, password: string): Promise<void> {
   const { error } = await supabase().auth.signInWithPassword({ email, password })
+  if (error) fail(error)
+}
+
+export interface LoginOptions {
+  providers: Provider[]
+  email: boolean
+}
+
+/** Tugma faqat Supabase'da yoqilgan usulga chiqadi. Bilib bo'lmasa, email qoladi. */
+export async function loginOptions(): Promise<LoginOptions> {
+  try {
+    const { external } = (await fetchAuthSettings()) as { external: Record<string, boolean> }
+    return { providers: PROVIDERS.filter((name) => external[name] === true), email: external.email === true }
+  } catch (error) {
+    console.warn("Kirish usullari o'qilmadi", error)
+    return { providers: [], email: true }
+  }
+}
+
+/** Google yoki Apple sahifasiga o'tadi, u yerdan shu manzilga bir martalik kod bilan qaytadi. */
+export async function signInWith(provider: Provider): Promise<void> {
+  const { error } = await supabase().auth.signInWithOAuth({
+    provider,
+    options: {
+      redirectTo: `${location.origin}/`,
+      // Telefonda bir nechta Google akkaunt bo'lsa, qaysi biri ekanini so'raydi.
+      ...(provider === 'google' && { queryParams: { prompt: 'select_account' } }),
+    },
+  })
+  if (error) fail(error)
+}
+
+export async function finishSignIn(code: string): Promise<void> {
+  const { error } = await supabase().auth.exchangeCodeForSession(code)
   if (error) fail(error)
 }
 

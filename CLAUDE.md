@@ -14,6 +14,7 @@ Foydalanuvchi bilan o'zbek tilida (lotin) gaplash. To'liq reja va baza sxemasi: 
 - Uy ichi, ikkinchi qavat, sabzavotlar va rasmli tanlash qo'shildi (2026-12-29), sinov serverida ikki oynada tekshirildi. Telefonda tekshirilishi kerak.
 - Hosilni yig'ish qo'shildi (2026-12-29). `0004_hosil.sql` haqiqiy Supabase'da ishga tushirilgan (2026-12-29), yig'ishning o'zi u yerda hali sinalmagan.
 - Hovli va uy foydalanuvchi bergan ikki rasm bo'yicha qayta ishlandi (2026-12-29): joylashuv shu rasmlardagidek saqlanadi. Foydalanuvchi telefonida silliq ishladi (2026-12-29, aniq FPS raqami aytilmagan).
+- Google va Apple bilan kirish kodi tayyor (2026-12-29), sinov serverida tekshirildi. Supabase'da hali yoqilmagan, foydalanuvchi `docs/KIRISH.md` bo'yicha yoqadi.
 
 ## Buyruqlar
 
@@ -39,7 +40,8 @@ Foydalanuvchi bilan o'zbek tilida (lotin) gaplash. To'liq reja va baza sxemasi: 
 
 - Nom: Oyhovli. Kunlar juftlashgan kundan (1-kun) Toshkent vaqti bo'yicha sanaladi.
 - Biri juftlikdan chiqsa, umumiy ma'lumot tasdiqdan keyin ikkalasi uchun o'chadi.
-- 1-versiyada email tasdiqlash o'chiq, parolni email orqali tiklash yo'q.
+- Kirish: Google va Apple (`src/net/oauth.ts`, PKCE). Tugma faqat Supabase'da yoqilgan usulga chiqadi (`/auth/v1/settings`). Bittasi yoqilsa, email faqat eski akkauntlarga kirish uchun qoladi. Emaili bir xil bo'lsa, Supabase eski akkauntning o'zini ochadi. Sozlash: `docs/KIRISH.md`.
+- Email tasdiqlash o'chiq, parolni email orqali tiklash yo'q. Hamma Google'ga o'tgach Supabase'da Email usuli o'chiriladi.
 - Versiyalar aniq qotiriladi (`docs/REJA.md`, 1-bo'lim). React 19.4 ga R3F qo'llamaguncha o'tilmaydi.
 - Boshqaruv: chapda suzuvchi joystik (10% o'lik zona, oz surilsa yurish, ko'p surilsa yugurish), o'ng yarmida kamera, pastda o'ngda sakrash va harakat tugmasi. Kompyuterda WASD, Shift, Space, E, sichqonchani bosib sudrash, g'ildirak. Bosib yurish va yo'l topish yo'q.
 - Kirish `src/input/input.ts` da jamlanadi; blur, pagehide va pointercancel hammasini nolga qaytaradi.

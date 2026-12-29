@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import * as api from '../net/api'
 import { forgetInvites } from '../net/invite'
+import { takeReply } from '../net/oauth'
 import { configProblem, supabase } from '../net/supabase'
 
 export type Stage = 'loading' | 'unconfigured' | 'failed' | 'signedOut' | 'needsProfile' | 'unpaired' | 'paired'
@@ -13,9 +14,11 @@ interface SessionState {
   couple: api.Couple | null
   /** Juftlik sherik tomonidan yakunlangani haqida bir martalik xabar. */
   coupleEnded: boolean
+  /** Google yoki Apple'dan kirmasdan qaytganda ko'rsatiladigan xato. */
+  loginError: api.ErrorKey | null
 }
 
-const EMPTY = { userId: null, me: null, partner: null, couple: null, coupleEnded: false }
+const EMPTY = { userId: null, me: null, partner: null, couple: null, coupleEnded: false, loginError: null }
 
 export const useSession = create<SessionState>()(() => ({
   ...EMPTY,
@@ -77,19 +80,44 @@ export async function signOut(): Promise<void> {
   await api.signOut()
 }
 
+let finishing = false
+
+/** Google yoki Apple'dan qaytgan kodni sessiyaga almashtiradi. */
+async function finishLogin(): Promise<void> {
+  const reply = takeReply()
+  if (!reply) return
+  if ('error' in reply) {
+    if (reply.error === 'failed') setState({ loginError: 'socialFailed' })
+    return
+  }
+  finishing = true
+  try {
+    await api.finishSignIn(reply.code)
+  } catch (error) {
+    console.warn('Kirish tugamadi', error)
+    const key = error instanceof api.AppError && error.key === 'offline' ? 'offline' : 'socialFailed'
+    if (!getState().userId) setState({ stage: 'signedOut', loginError: key })
+  } finally {
+    finishing = false
+  }
+}
+
 export function startSession(): () => void {
   if (configProblem) return () => undefined
   const { data } = supabase().auth.onAuthStateChange((_event, session) => {
     const userId = session?.user.id ?? null
     if (!userId) {
+      // Kod almashtirilayotganda kirish ekrani bir lahza ko'rinib ketmasin.
+      if (finishing) return
       request++
-      setState({ ...EMPTY, stage: 'signedOut' })
+      setState((s) => ({ ...EMPTY, stage: 'signedOut', loginError: s.loginError }))
     } else if (userId !== getState().userId) {
       setState({ ...EMPTY, userId, stage: 'loading' })
       // Callback ichida Supabase so'rovi kutilsa, auth qulfi tiqilib qolishi mumkin.
       setTimeout(() => void refresh(), 0)
     }
   })
+  void finishLogin()
   const onVisible = () => {
     if (!document.hidden) void refresh()
   }

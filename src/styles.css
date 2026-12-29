@@ -212,6 +212,7 @@ button:disabled { opacity: 0.55; cursor: default; }
 
 .card button { min-height: 48px; padding: 0 16px; background: #f0e3d0; font-size: 0.95rem; touch-action: manipulation; }
 .card button.main { background: var(--ink); color: var(--paper); }
+.card button.provider { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 52px; border: 2px solid #b9a596; background: #fff; }
 .card button.link { background: none; text-decoration: underline; }
 .card button.danger { background: #a83f3c; color: #fff; }
 .card button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
