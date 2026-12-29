@@ -13,6 +13,7 @@ export const uz = {
     hug: 'Quchoqlash',
     plant: 'Ekish',
     water: "Sug'orish",
+    harvest: "Yig'ish",
   },
   partner: {
     connecting: (_name: string) => 'Ulanmoqda…',

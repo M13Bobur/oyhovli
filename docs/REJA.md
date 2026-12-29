@@ -210,4 +210,4 @@ Har bosqich oxirida typecheck, test va build bajariladi.
 - Kun Toshkent vaqti bo'yicha almashadi, juftlashgan kun 1-kun.
 - Personajni har kim erkin tanlaydi, ikkalasi bir xil tanlashi ham mumkin.
 - Juftlashmaguncha faqat taklif ekrani ko'rinadi.
-- 12 ta ekish joyi, gul yoki sabzavot. Ekilganini olib tashlash ro'yxatda yo'q, shuning uchun qo'shilmaydi: hamma joy to'lsa, yangisi ekilmaydi.
+- 12 ta ekish joyi, gul yoki sabzavot. Pishgan sabzavot yig'iladi va joyi bo'shaydi (`harvest_flower`). Gullar bezak bo'lib qoladi, ularni olib tashlash yo'q.

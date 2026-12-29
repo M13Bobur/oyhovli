@@ -55,6 +55,30 @@ describe('gullar', () => {
     expect(flower!.wet).toBe(true)
   })
 
+  it('faqat pishgani yig\'iladi, joyi bo\'shaydi', async () => {
+    const [first, second] = await pair()
+    const [stranger] = await pair()
+    await plant(first, 5, 'tomato')
+    await plant(first, 6, 'carrot')
+    const [tomato, carrot] = await flowers(first)
+    await age(tomato!.id, 24)
+    await call(first, 'water_flower($1)', [tomato!.id])
+    await age(tomato!.id, 23)
+    expect(await call(second, 'harvest_flower($1)', [tomato!.id])).toBe('not_ripe')
+    await age(tomato!.id, 1)
+    // Uzoq qurigan ekin pishmaydi: faqat 24 soat o'sgan.
+    await age(carrot!.id, 500)
+    expect(await call(first, 'harvest_flower($1)', [carrot!.id])).toBe('not_ripe')
+    expect(await call(stranger, 'harvest_flower($1)', [tomato!.id])).toBe('not_ripe')
+    await expect(call(null, 'harvest_flower($1)', [tomato!.id])).rejects.toThrow(/permission denied/)
+    await signals('garden_changed')
+    expect(await call(second, 'harvest_flower($1)', [tomato!.id])).toBe('ok')
+    expect(await signals('garden_changed')).toEqual([{ payload: {} }])
+    expect(await call(first, 'harvest_flower($1)', [tomato!.id])).toBe('not_ripe')
+    expect((await flowers(first)).map((f) => f.plot_index)).toEqual([6])
+    expect(await plant(first, 5, 'pumpkin')).toBe('ok')
+  })
+
   it('begona ko\'rmaydi, sug\'orolmaydi, to\'g\'ridan-to\'g\'ri yozib bo\'lmaydi', async () => {
     const [first] = await pair()
     const [stranger] = await pair()

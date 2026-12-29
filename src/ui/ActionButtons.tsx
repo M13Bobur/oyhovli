@@ -4,7 +4,7 @@ import { gardenAction, useGarden } from '../stores/garden'
 import { askHug, usePartner } from '../stores/partner'
 import { usePlayer } from '../stores/player'
 import { uz } from '../texts/uz'
-import { DropIcon, HugIcon, JumpIcon, SitIcon, SproutIcon, StandIcon } from './icons'
+import { BasketIcon, DropIcon, HugIcon, JumpIcon, SitIcon, SproutIcon, StandIcon } from './icons'
 
 function PressButton({ name, label, children }: { name: Press; label: string; children: ReactNode }) {
   return (
@@ -22,7 +22,7 @@ function PressButton({ name, label, children }: { name: Press; label: string; ch
   )
 }
 
-const ACTION_ICONS = { sit: SitIcon, stand: StandIcon, plant: SproutIcon, water: DropIcon }
+const ACTION_ICONS = { sit: SitIcon, stand: StandIcon, plant: SproutIcon, water: DropIcon, harvest: BasketIcon }
 
 export function ActionButtons() {
   const sitting = usePlayer((s) => s.sitting)

@@ -138,6 +138,12 @@ export async function waterFlower(id: string): Promise<void> {
   if (error) fail(error)
 }
 
+export async function harvestFlower(id: string): Promise<void> {
+  const { error } = await supabase().rpc('harvest_flower', { flower: id })
+  if (error) fail(error)
+  // 'not_ripe': sherik oldinroq yig'ib oldi, qayta yuklanganda joy bo'sh ko'rinadi.
+}
+
 export async function loadLetters(limit: number): Promise<Letter[]> {
   const { data, error } = await supabase()
     .from('letters')

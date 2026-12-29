@@ -2,7 +2,8 @@ import {
   AmbientLight, Box3, DirectionalLight, Mesh, OrthographicCamera, Scene, Vector3, WebGLRenderTarget, type WebGLRenderer,
 } from 'three'
 import { vertexColorMaterial } from './geometry'
-import { SPECIES_IDS, speciesGeometry, type SpeciesId } from './species'
+import { SPECIES_IDS, type SpeciesId } from './species'
+import { speciesGeometry } from './speciesModels'
 
 const SIZE = 144
 /** Tanlash oynasidagi rasmlar: hovlida o'sadigan modelning o'zidan olinadi. */

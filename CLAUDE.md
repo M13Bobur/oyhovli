@@ -12,6 +12,7 @@ Foydalanuvchi bilan o'zbek tilida (lotin) gaplash. To'liq reja va baza sxemasi: 
 - 5-bosqich: kod tayyor (2026-12-29). Edge'da o'rnatish talablari va oflayn ochilish tekshirildi. Qolgani: foydalanuvchi joylashi (`docs/JOYLASH.md`), haqiqiy telefonda o'rnatish.
 - Rejadagi bosqichlar tugadi. Yangi funksiya faqat foydalanuvchi so'rasa. Joylash keyinga surilgan.
 - Uy ichi, ikkinchi qavat, sabzavotlar va rasmli tanlash qo'shildi (2026-12-29), sinov serverida ikki oynada tekshirildi. Telefonda tekshirilishi kerak.
+- Hosilni yig'ish qo'shildi (2026-12-29). Haqiqiy Supabase'da `0004_hosil.sql` ishga tushirilishi kerak.
 - Hovli va uy foydalanuvchi bergan ikki rasm bo'yicha qayta ishlandi (2026-12-29): joylashuv shu rasmlardagidek saqlanadi. Foydalanuvchi telefonida silliq ishladi (2026-12-29, aniq FPS raqami aytilmagan).
 
 ## Buyruqlar
@@ -72,7 +73,8 @@ Foydalanuvchi bilan o'zbek tilida (lotin) gaplash. To'liq reja va baza sxemasi: 
 - Supabase xatolari `src/net/api.ts` da `uz.errors` kalitiga aylantiriladi, `error.code` bo'yicha.
 - Juftlik `accept_invite` ichida yaratiladi; 2 kishi chegarasi baza cheklovi bilan ta'minlanadi.
 - Gul o'sishi vaqt belgilaridan hisoblanadi (`src/game/growth.ts` va `water_flower`), cron yo'q. Suvi 20 soatdan kam qolsa sug'orish taklif qilinadi.
-- Ekin turlari (gul va sabzavot) faqat `src/world/species.ts` da, tanlash oynasidagi rasmlar shu modellardan bir marta chiziladi (`src/world/thumbnails.ts`), joylari `PLOTS` (`src/world/layout.ts`). Ekish va sug'orish harakat tugmasida: gulzor yonida o'tirish o'rniga shu chiqadi.
+- Ekin turlari (gul va sabzavot) faqat `src/world/species.ts` da (three.js'siz ma'lumot), modellari `src/world/speciesModels.ts` da, tanlash oynasidagi rasmlar shu modellardan bir marta chiziladi (`src/world/thumbnails.ts`), joylari `PLOTS` (`src/world/layout.ts`). Ekish va sug'orish harakat tugmasida: gulzor yonida o'tirish o'rniga shu chiqadi.
+- Yig'ish: faqat pishgan sabzavot (`harvest_flower`), ikkalasi ham yig'a oladi, joy darhol bo'shaydi. Yetilish vaqti (48 soat) bazada va `src/game/growth.ts` da bir xil bo'lishi shart. Gullar yig'ilmaydi, hosil sanalmaydi.
 - Baza `garden_changed` va `letters_changed` signalini ma'lumotsiz yuboradi; telefon ro'yxatni qayta o'qiydi, qayta ulanganda ham.
 - Xat: 1–1000 belgi, kuniga 100 tagacha. O'chirish va tahrirlash yo'q. Oynada ko'ringan xat o'qilgan hisoblanadi.
 - Modal oynalar `src/ui/Dialog.tsx` orqali.

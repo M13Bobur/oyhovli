@@ -3,7 +3,7 @@ import { flowerState, type Flower } from '../game/growth'
 import { nearestPlot } from '../game/plot'
 import * as api from '../net/api'
 import { coalesce } from '../net/coalesce'
-import type { SpeciesId } from '../world/species'
+import { SPECIES, speciesId, type SpeciesId } from '../world/species'
 import { motion, usePlayer } from './player'
 
 const TICK_MS = 20_000
@@ -45,14 +45,17 @@ export const loadGarden = coalesce(async () => {
   }
 })
 
-export type GardenAction = 'plant' | 'water'
+export type GardenAction = 'plant' | 'water' | 'harvest'
 
 /** Hozir shu joyda nima qilish mumkin. */
 export function gardenAction({ loaded, target, flowers, now }: GardenState): GardenAction | null {
   if (!loaded || target === null) return null
   const flower = flowers.find((f) => f.plot === target)
   if (!flower) return 'plant'
-  return flowerState(flower, now).thirsty ? 'water' : null
+  const { stage, thirsty } = flowerState(flower, now)
+  // Gullar bezak bo'lib qoladi, faqat sabzavot yig'iladi.
+  if (stage === 'bloom' && SPECIES[speciesId(flower.species)].kind === 'vegetable') return 'harvest'
+  return thirsty ? 'water' : null
 }
 
 async function act(task: () => Promise<void>): Promise<void> {
@@ -74,9 +77,10 @@ export function runGardenAction(): boolean {
   const state = getState()
   const action = gardenAction(state)
   if (action === 'plant') setState({ picking: state.target, error: null })
-  else if (action === 'water') {
+  else if (action) {
     const flower = state.flowers.find((f) => f.plot === state.target)
-    if (flower) void act(() => api.waterFlower(flower.id))
+    const run = action === 'harvest' ? api.harvestFlower : api.waterFlower
+    if (flower) void act(() => run(flower.id))
   }
   return action !== null
 }
