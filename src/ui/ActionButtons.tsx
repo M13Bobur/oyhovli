@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
 import { press, type Press } from '../input/input'
+import { askHug, usePartner } from '../stores/partner'
 import { usePlayer } from '../stores/player'
 import { uz } from '../texts/uz'
-import { JumpIcon, SitIcon, StandIcon } from './icons'
+import { HugIcon, JumpIcon, SitIcon, StandIcon } from './icons'
 
 function PressButton({ name, label, children }: { name: Press; label: string; children: ReactNode }) {
   return (
@@ -22,8 +23,15 @@ function PressButton({ name, label, children }: { name: Press; label: string; ch
 
 export function ActionButtons() {
   const sitting = usePlayer((s) => s.sitting)
+  const canAsk = usePartner((s) => s.near && s.hug.phase === 'none')
   return (
     <div className="actions">
+      {canAsk && !sitting && (
+        <button type="button" className="round hug" onClick={askHug}>
+          <HugIcon />
+          <span>{uz.actions.hug}</span>
+        </button>
+      )}
       <PressButton name="action" label={sitting ? uz.actions.stand : uz.actions.sit}>
         {sitting ? <StandIcon /> : <SitIcon />}
       </PressButton>

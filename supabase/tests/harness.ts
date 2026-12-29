@@ -11,6 +11,15 @@ const SUPABASE = `
   create table auth.users (id uuid primary key default gen_random_uuid(), email text unique);
   create function auth.uid() returns uuid language sql stable
     as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+  create schema realtime;
+  grant usage on schema realtime to authenticated, anon;
+  create table realtime.messages (topic text, extension text, event text, payload jsonb, private boolean);
+  alter table realtime.messages enable row level security;
+  grant select, insert on realtime.messages to authenticated, anon;
+  create function realtime.topic() returns text language sql stable
+    as $$ select nullif(current_setting('realtime.topic', true), '') $$;
+  create function realtime.send(payload jsonb, event text, topic text, private boolean default true) returns void
+    language sql as $$ insert into realtime.messages values (topic, 'broadcast', event, payload, private) $$;
   alter default privileges in schema public grant all on tables to anon, authenticated;
   alter default privileges in schema public grant execute on functions to anon, authenticated;
 `
@@ -27,6 +36,24 @@ export async function createDatabase() {
       await tx.query("select set_config('request.jwt.claim.sub', $1, true)", [user ?? ''])
       await tx.exec(`set local role ${user ? 'authenticated' : 'anon'}`)
       return (await tx.query<T>(sql, params)).rows
+    })
+  }
+
+  /** Realtime serveri kanalga kirishda bajaradigan tekshiruv: o'qish va yozish ruxsati. */
+  async function channelAccess(user: string | null, topic: string, extension = 'broadcast') {
+    return db.transaction(async (tx) => {
+      await tx.query('insert into realtime.messages (topic, extension) values ($1, $2)', [topic, extension])
+      await tx.query("select set_config('request.jwt.claim.sub', $1, true), set_config('realtime.topic', $2, true)", [user ?? '', topic])
+      await tx.exec(`set local role ${user ? 'authenticated' : 'anon'}`)
+      const read = (await tx.query('select 1 from realtime.messages')).rows.length > 0
+      let write = true
+      try {
+        await tx.query('insert into realtime.messages (topic, extension) values ($1, $2)', [topic, extension])
+      } catch {
+        write = false
+      }
+      await tx.rollback()
+      return { read, write }
     })
   }
 
@@ -48,5 +75,5 @@ export async function createDatabase() {
     return row!.r.status
   }
 
-  return { db, as, addUser, createInvite, accept }
+  return { db, as, channelAccess, addUser, createInvite, accept }
 }

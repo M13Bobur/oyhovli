@@ -6,14 +6,22 @@ export const uz = {
     bunny: 'Quyoncha',
     fox: 'Tulkicha',
   },
-  gestures: {
-    wave: 'Salom',
-    hug: 'Quchoq',
-  },
   actions: {
     jump: 'Sakrash',
     sit: "O'tirish",
     stand: 'Turish',
+    hug: 'Quchoqlash',
+  },
+  partner: {
+    connecting: (_name: string) => 'Ulanmoqda…',
+    online: (name: string) => `${name} uyda`,
+    offline: (name: string) => `${name} hozir yo'q`,
+  },
+  hug: {
+    asked: (name: string) => `${name} sizni quchoqlamoqchi`,
+    asking: (name: string) => `${name} javobi kutilmoqda…`,
+    accept: 'Quchoqlash',
+    decline: 'Hozir emas',
   },
   screen: {
     fullscreen: "To'liq ekran",

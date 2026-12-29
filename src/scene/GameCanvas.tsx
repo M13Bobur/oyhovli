@@ -11,6 +11,7 @@ import { HORIZON, Sky, SUN } from '../world/Sky'
 import { Yard } from '../world/Yard'
 import { CameraRig } from './CameraRig'
 import { LocalPlayer } from './LocalPlayer'
+import { PartnerPlayer } from './PartnerPlayer'
 
 export function GameCanvas() {
   const [dpr, setDpr] = useState<number>(Math.min(window.devicePixelRatio, GAME.maxDpr))
@@ -32,6 +33,7 @@ export function GameCanvas() {
       <House />
       <Interior />
       <LocalPlayer />
+      <PartnerPlayer />
       <CameraRig />
     </Canvas>
   )

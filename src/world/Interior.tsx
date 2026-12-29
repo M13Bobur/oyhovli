@@ -90,7 +90,8 @@ const parts: Part[] = [
     at: [HOUSE.minX + (i + 0.5) * plankWidth, -0.045, midZ],
     color: PLANK_COLORS[(i * 2) % 3] ?? C.cream,
   })),
-  { shape: 'block', size: [HOUSE.maxX - HOUSE.minX, 0.04, length], at: [0, -0.07, midZ], color: C.woodDark },
+  // Taxtalar orasidan yer ko'rinmasin: ustki yuzasi yerdan baland, taxtadan past.
+  { shape: 'block', size: [HOUSE.maxX - HOUSE.minX, 0.04, length], at: [0, -0.018, midZ], color: '#d6b387' },
   // Shift, to'sinlar va chiroq
   { shape: 'block', size: [HOUSE.maxX - HOUSE.minX, 0.06, length], at: [0, WALL_HEIGHT + 0.01, midZ], color: C.trim, shade: 0.93 },
   ...[-3.6, 0, 3.6].map((x): Part => ({

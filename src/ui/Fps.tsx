@@ -20,5 +20,5 @@ export function Fps() {
     })
     return () => cancelAnimationFrame(request)
   }, [])
-  return <output className="fps">{fps} {uz.common.fps}</output>
+  return <output className="chip">{fps} {uz.common.fps}</output>
 }

@@ -1,0 +1,31 @@
+import { useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
+import type { Group, Mesh } from 'three'
+import { DEFAULT_CHARACTER } from '../characters/registry'
+import type { AnimationState } from '../characters/types'
+import { partnerPose, partnerTrack, updateNearness, usePartner } from '../stores/partner'
+import { motion } from '../stores/player'
+import { useSession } from '../stores/session'
+import { Avatar, placeAvatar } from './Avatar'
+
+export function PartnerPlayer() {
+  const characterId = useSession((s) => s.partner?.characterId ?? DEFAULT_CHARACTER)
+  const group = useRef<Group>(null)
+  const body = useRef<Group>(null)
+  const shadow = useRef<Mesh>(null)
+  const animation = useRef<AnimationState>({ name: 'idle', speed: 0, vy: 0 })
+
+  useFrame(() => {
+    const pose = usePartner.getState().online ? partnerTrack.read(Date.now()) : null
+    if (group.current) group.current.visible = pose !== null
+    partnerPose.visible = pose !== null
+    if (!pose) return updateNearness(Infinity, false)
+    partnerPose.x = pose.x
+    partnerPose.z = pose.z
+    animation.current = pose
+    placeAvatar({ group, body, shadow }, pose)
+    updateNearness(Math.hypot(pose.x - motion.x, pose.z - motion.z), pose.name !== 'sit' && pose.name !== 'jump')
+  })
+
+  return <Avatar characterId={characterId} animation={animation} group={group} body={body} shadow={shadow} />
+}

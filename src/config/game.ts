@@ -7,7 +7,23 @@ export const GAME = {
 export const CHARACTER_SCALE = 1.15
 
 /** Sherikka holat yuborish chastotasi, sekundiga. */
-export const SYNC = { rate: 5 } as const
+export const SYNC = {
+  rate: 5,
+  /** Sherik shuncha kechikish bilan chiziladi, notekis kelgan xabarlar shu vaqtda tekislanadi. */
+  delayMs: 280,
+  /** Bundan uzoqqa siljish sirg'anib emas, darhol ko'chadi. */
+  snapDistance: 4,
+} as const
+
+export const HUG = {
+  /** So'rash mumkin bo'lgan masofa va so'rov bekor bo'ladigan masofa. */
+  reach: 1.5,
+  keep: 2.2,
+  /** Quchoqlaganda oradagi masofa. */
+  gap: 0.66,
+  answerMs: 10_000,
+  seconds: 5,
+} as const
 
 export const MOVE = {
   walkSpeed: 1.6,

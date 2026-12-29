@@ -6,8 +6,9 @@ Foydalanuvchi bilan o'zbek tilida (lotin) gaplash. To'liq reja va baza sxemasi: 
 
 - 0-bosqich: tasdiqlandi (2026-12-29).
 - 1-bosqich: qayta ishlandi (uchinchi shaxs kamerasi, joystik, yangi sahna). foydalanuvchi 2-bosqichga o'tishni tasdiqladi (2026-12-29). Haqiqiy telefonda FPS hali tasdiqlanmagan.
-- 2-bosqich: kod tayyor, sinov serverida (PGlite) tekshirilgan. Foydalanuvchi `docs/SUPABASE.md` qadamlarini bajarishi va haqiqiy Supabase'da sinashi kutilmoqda.
-- Keyingi: foydalanuvchi "davom et" desa, 3-bosqich (real vaqt, sherik, quchoqlash).
+- 2-bosqich: tayyor, haqiqiy Supabase'da ro'yxatdan o'tish va juftlashish ishladi (2026-12-29).
+- 3-bosqich: kod tayyor, sinov serverida ikki oynada tekshirilgan. Foydalanuvchi `0002_jonli_kanal.sql` ni ishga tushirishi va haqiqiy Supabase'da sinashi kutilmoqda.
+- Keyingi: foydalanuvchi "davom et" desa, 4-bosqich (gullar, xatlar, kunlar hisobi).
 
 ## Buyruqlar
 
@@ -46,9 +47,13 @@ Foydalanuvchi bilan o'zbek tilida (lotin) gaplash. To'liq reja va baza sxemasi: 
 - Kadrda o'zgaradigan holat `motion` va `orbit` obyektlarida (`src/stores/player.ts`), React state'da emas.
 - Gorizontal ekran asosiy, vertikal ham ishlaydi. To'liq ekran tugmasi brauzer qo'llamasa ko'rinmaydi.
 - Ekranlar `src/stores/session.ts` dagi `stage` bo'yicha almashadi (`src/App.tsx`). Juftlashguncha faqat taklif ekrani ko'rinadi. three.js faqat profil va o'yin ekranida yuklanadi: `App`, `session`, `net` dan `characters/` yoki `scene/` import qilinmaydi.
-- FPS faqat manzilga `?fps` qo'shilganda ko'rinadi. Salom va quchoq animatsiyalari bor, tugmasi yo'q (3-bosqich).
+- FPS faqat manzilga `?fps` qo'shilganda ko'rinadi.
 - Baza: `supabase/migrations`. Har jadvalda RLS va aniq `grant`; standart ruxsatlarga tayanilmaydi. Yozish `security definer` funksiyalar orqali, faqat profil yaratish to'g'ridan-to'g'ri. Qo'llangan migratsiya o'zgartirilmaydi, yangi fayl qo'shiladi.
 - RLS testlari `supabase/tests` da haqiqiy Postgres (PGlite) ustida `npm test` bilan yuradi. Yangi jadvalga test shart.
+- Jonli kanal: `src/net/room.ts` (ulanish, 1–15 s oraliqda qayta ulanish), `src/stores/partner.ts` (onlayn holat, quchoqlash). Kanal `couple:<id>`, ruxsat `realtime.messages` siyosatida. Uzilganda kanal butunlay yopilib, yangisi ochiladi.
+- Sherik `src/game/interpolation.ts` orqali 280 ms kechikish bilan chiziladi. Tarmoqdan kelgan har qiymat `parseSample` / `parseSpot` bilan tekshiriladi.
+- Quchoqlash: 1.5 m ichida so'rov, 10 s javob, 5 s quchoq. Joyni rozi bo'lgan tomon hisoblaydi (`hugSpots`), harakat qilinsa ikkalasida ham tugaydi.
+- Juftlik tugasa baza `couple_ended` signalini yuboradi, ma'lumotsiz.
 - Taklif kodini server qayta ko'rsatmaydi (faqat hash), kod yaratgan qurilmaning localStorage'ida turadi. Taklif kutilayotganda holat 5 soniyada bir tekshiriladi.
 - Supabase xatolari `src/net/api.ts` da `uz.errors` kalitiga aylantiriladi, `error.code` bo'yicha.
 - Juftlik `accept_invite` ichida yaratiladi; 2 kishi chegarasi baza cheklovi bilan ta'minlanadi.

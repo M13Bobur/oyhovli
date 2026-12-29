@@ -176,3 +176,40 @@ describe('RLS', () => {
     }
   })
 })
+
+describe('jonli kanal', () => {
+  const coupleOf = async (user: string) => (await t.as<{ id: string }>(user, 'select id from public.couples'))[0]!.id
+
+  it('faqat shu juftlik a\'zolari tinglaydi va yuboradi', async () => {
+    const [first, second] = await pair()
+    const [outsider] = await pair()
+    const lonely = await t.addUser('Yolgiz')
+    const topic = `couple:${await coupleOf(first)}`
+    for (const extension of ['broadcast', 'presence']) {
+      expect(await t.channelAccess(first, topic, extension)).toEqual({ read: true, write: true })
+      expect(await t.channelAccess(second, topic, extension)).toEqual({ read: true, write: true })
+      for (const user of [outsider, lonely, null]) {
+        expect(await t.channelAccess(user, topic, extension)).toEqual({ read: false, write: false })
+      }
+    }
+    expect(await t.channelAccess(first, 'boshqa-kanal')).toEqual({ read: false, write: false })
+    expect(await t.channelAccess(lonely, 'couple:')).toEqual({ read: false, write: false })
+  })
+
+  it('juftlik tugasa signal ketadi va kanal yopiladi', async () => {
+    const [first, second] = await pair()
+    const topic = `couple:${await coupleOf(first)}`
+    await t.as(first, 'select public.leave_couple()')
+    const { rows } = await t.db.query('select event, payload, private from realtime.messages where topic = $1', [topic])
+    expect(rows).toEqual([{ event: 'couple_ended', payload: {}, private: true }])
+    expect(await t.channelAccess(second, topic)).toEqual({ read: false, write: false })
+  })
+
+  it('signal xatosi juftlikdan chiqishni to\'xtatmaydi', async () => {
+    const [first] = await pair()
+    await t.db.exec('alter function realtime.send(jsonb, text, text, boolean) rename to send_off')
+    await t.as(first, 'select public.leave_couple()')
+    await t.db.exec('alter function realtime.send_off(jsonb, text, text, boolean) rename to send')
+    expect(await count(first, 'couples')).toBe(0)
+  })
+})

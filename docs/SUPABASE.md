@@ -16,12 +16,16 @@ Taxminan 10 daqiqa. Hammasi bepul tarifda.
 2. [`supabase/migrations/0001_juftlik.sql`](../supabase/migrations/0001_juftlik.sql) faylining **hammasini** nusxalab qo'ying va **Run** ni bosing.
 3. "Success" chiqishi kerak. Xato chiqsa, hech narsa o'zgarmagan bo'ladi: xato matnini menga yuboring. Faylni ikkinchi marta ishga tushirsangiz "already exists" chiqadi, bu normal.
 
+4. Xuddi shu yo'l bilan [`supabase/migrations/0002_jonli_kanal.sql`](../supabase/migrations/0002_jonli_kanal.sql) ni ham ishga tushiring. Usiz sherigingiz ko'rinmaydi, yuqorida "Ulanmoqda…" yozuvi turadi.
+
 ## 3. Kirish sozlamalari
 
 1. [Authentication > Providers > Email](https://supabase.com/dashboard/project/_/auth/providers?provider=Email) ni oching.
 2. **Confirm email** ni o'chiring. Bepul tarifdagi pochta oddiy foydalanuvchilarga xat yubormaydi, yoqiq qolsa hech kim ro'yxatdan o'ta olmaydi.
    Buning ma'nosi: odam o'ziniki bo'lmagan email bilan ham akkaunt ocha oladi.
 3. Parolning eng kam uzunligini **8** qiling va saqlang.
+
+4. [Realtime > Settings](https://supabase.com/dashboard/project/_/realtime/settings) da **Allow public access to channels** ni o'chiring. Shunda faqat yopiq kanallar ishlaydi.
 
 ## 4. Kalitlarni o'yinga berish
 

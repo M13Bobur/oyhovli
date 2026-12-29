@@ -65,14 +65,18 @@ main { position: relative; height: 100dvh; }
 
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 
-.fps {
+.top-left {
   position: absolute;
   top: calc(env(safe-area-inset-top) + 10px);
   left: calc(env(safe-area-inset-left) + 10px);
+  max-width: calc(100% - 140px);
+  display: grid;
+  justify-items: start;
+  gap: 6px;
   pointer-events: none;
 }
 
-.fps, .slider {
+.chip, .slider {
   padding: 6px 12px;
   border-radius: 12px;
   background: rgb(255 250 240 / 0.85);
@@ -235,3 +239,28 @@ dialog.card::backdrop { background: rgb(60 45 38 / 0.5); }
   .field input, .card button { min-height: 44px; }
   .character-preview { height: 150px; }
 }
+
+.partner-status { display: flex; align-items: center; gap: 8px; max-width: 100%; min-height: 36px; }
+.ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dot { flex: none; width: 10px; height: 10px; border: 2px solid var(--ink); border-radius: 50%; }
+.partner-status[data-state='online'] .dot { border-color: #4f8a3c; background: #7cc062; }
+
+.prompt {
+  position: absolute;
+  left: 50%;
+  top: calc(env(safe-area-inset-top) + 64px);
+  translate: -50% 0;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 14px 18px;
+  border-radius: 20px;
+  background: var(--paper);
+  text-align: center;
+  font-weight: 700;
+}
+.prompt p { margin: 0; overflow-wrap: anywhere; }
+.prompt button { padding: 0 18px; background: #f0e3d0; touch-action: manipulation; }
+.prompt button.main { background: var(--ink); color: var(--paper); }

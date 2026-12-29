@@ -173,7 +173,7 @@ Funksiyalar `security definer`, `search_path` bo'sh, faqat `authenticated` uchun
 - **Broadcast (mijozdan):** `move`, `stop`, `hug_request`, `hug_accept`, `hug_decline`, `hug_cancel`.
 - **Broadcast (bazadan):** `garden_changed`, `letter_new`, `couple_ended`. Faqat signal yuboriladi, xat matni emas, chunki Supabase bu xabarlarni 72 soat saqlaydi.
 - **Presence:** faqat onlayn/oflayn.
-- **Silliqlik:** sherik taxminan 250 ms kechikish bilan ikki nuqta orasida interpolatsiya qilinadi. Katta uzilishda joyiga ko'chiriladi.
+- **Silliqlik:** sherik taxminan 280 ms kechikish bilan ikki nuqta orasida interpolatsiya qilinadi. Katta uzilishda joyiga ko'chiriladi.
 - **Qayta ulanish:** kutish vaqti ortib boradi (1 s dan 15 s gacha), sahifa ko'ringanda yoki internet qaytganda darhol. Ulangach gullar, xatlar va pozitsiya yangilanadi.
 - **Quchoqlash:** 1.5 m ichida so'rov, 10 soniya javob kutiladi. Rozi bo'lsa, ikkalasi yuzma-yuz turib `hug` o'ynaydi.
 - Ruxsat ulanish davomida keshlanadi: juftlikdan chiqqan odam tokeni tugaguncha eski kanalda qolishi mumkin. Eski kanalga endi hech narsa yuborilmaydi va yangi juftlik yangi id oladi, shuning uchun ma'lumot sizmaydi.
