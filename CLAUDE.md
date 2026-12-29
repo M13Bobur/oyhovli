@@ -55,7 +55,7 @@ Foydalanuvchi bilan o'zbek tilida (lotin) gaplash. To'liq reja va baza sxemasi: 
 - Tarmoq uchun holat: `playerSnapshots` (`src/game/snapshot.ts`), sekundiga ko'pi bilan 5 marta va faqat o'zgarganda.
 - Sahna: qimirlamaydigan qismlar `mergeParts` bilan birlashtirilgan, takroriy narsalar `Instances`. Yorug'lik rangga singdirilgan (`Shade`), xona `bakedMaterial` bilan. Soya: yerdagi yumshoq dog'.
 - Kadrda o'zgaradigan holat `motion` va `orbit` obyektlarida (`src/stores/player.ts`), React state'da emas.
-- Gorizontal ekran asosiy, vertikal ham ishlaydi. To'liq ekran tugmasi brauzer qo'llamasa ko'rinmaydi.
+- Gorizontal ekran asosiy, vertikal ham ishlaydi. To'liq ekran tugmasi iPhone'da (brauzerlari qo'llamaydi) bosh ekranga qo'shish yo'riqnomasini ochadi, ikonkadan ochilganda ko'rinmaydi.
 - Ekranlar `src/stores/session.ts` dagi `stage` bo'yicha almashadi (`src/App.tsx`). Juftlashguncha faqat taklif ekrani ko'rinadi. three.js faqat profil va o'yin ekranida yuklanadi: `App`, `session`, `net` dan `characters/` yoki `scene/` import qilinmaydi.
 - PWA: `vite.config.ts` da vite-plugin-pwa. Faqat o'yin fayllari keshlanadi, Supabase javoblari emas. Yangi versiya ilova yopilib ochilganda almashadi, o'yin o'rtasida yangilanmaydi. Ikonka manbasi `public/icon.svg`, PNG'lar undan chizilgan.
 - Sahna: ~77 chizish buyrug'i, ~130 ming uchburchak (chegara: 80 va 180 ming). Tiniqlik `src/game/quality.ts` da: DPR 2 dan boshlanadi, 2.5 gacha oshadi, FPS 40 dan tushsa pasayadi; foydasi bo'lmasa (iPhone quvvat tejash rejimi 30 FPS) qaytariladi; oxirgi chora: o't, buta va o'rmon daraxtlarining yarmi (`lite`).

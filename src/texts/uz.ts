@@ -65,6 +65,15 @@ export const uz = {
   screen: {
     fullscreen: "To'liq ekran",
     exitFullscreen: "To'liq ekrandan chiqish",
+    guide: {
+      why: "iPhone brauzerlari sahifani to'liq ekranga o'tkazmaydi. O'yinni bosh ekranga qo'shsangiz, brauzer panelisiz ochiladi:",
+      steps: [
+        "Manzil qatori yonidagi ulashish belgisini bosing.",
+        "Ro'yxatdan «Add to Home Screen» («На экран «Домой»») ni tanlang.",
+        "«Open as Web App» degan belgi ko'rinsa, yoqiq qoldiring va «Add» ni bosing.",
+        "O'yinni bosh ekrandagi Oyhovli ikonkasidan oching. Birinchi safar akkauntga qayta kirasiz.",
+      ],
+    },
   },
   settings: {
     title: 'Sozlamalar',
