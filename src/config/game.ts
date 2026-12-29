@@ -25,6 +25,17 @@ export const HUG = {
   seconds: 5,
 } as const
 
+/** Ikki personaj bir-birining ichidan o'tmaydi. */
+export const BODY = {
+  /** Markazlar orasidagi eng kichik masofa; quchoqdagi masofa bilan bir xil. */
+  gap: HUG.gap,
+  /** Tik turgan odam shu masofada sekin yo'l beradi: eshikda turib qolsa, sherigi qamalib qolmaydi. */
+  yieldGap: 0.74,
+  yieldSpeed: 0.9,
+  /** Tarmoq kechikishi tufayli ustma-ust tushib qolsa, ajralish tezligi. */
+  separateSpeed: 4.5,
+} as const
+
 export const MOVE = {
   walkSpeed: 1.6,
   runSpeed: 3.8,

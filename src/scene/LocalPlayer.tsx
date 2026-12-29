@@ -10,7 +10,7 @@ import { glideTo, nearestSeat } from '../game/seat'
 import { playerSnapshots } from '../game/snapshot'
 import { readMove, takePress } from '../input/input'
 import { runGardenAction } from '../stores/garden'
-import { cancelHug, usePartner } from '../stores/partner'
+import { cancelHug, partnerPose, usePartner } from '../stores/partner'
 import { motion, orbit, usePlayer } from '../stores/player'
 import { useSession } from '../stores/session'
 import { OBSTACLES, SEATS, type Seat } from '../world/layout'
@@ -50,10 +50,10 @@ export function LocalPlayer() {
     const now = posture.current
     if (now.kind === 'free') {
       if (act && isGrounded(motion) && !runGardenAction()) {
-        posture.current = { kind: 'sit', seat: nearestSeat(motion, SEATS) }
+        posture.current = { kind: 'sit', seat: nearestSeat(motion, SEATS, partnerPose.sitting ? partnerPose : null) }
         setSitting(true)
       } else {
-        stepMotion(motion, input, orbit.yaw, dt, OBSTACLES, jump)
+        stepMotion(motion, input, orbit.yaw, dt, OBSTACLES, jump, partnerPose.solid ? partnerPose : null)
       }
     } else if (now.kind === 'sit') {
       if (pushed || jump || act) {

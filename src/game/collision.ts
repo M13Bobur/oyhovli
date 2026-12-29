@@ -63,6 +63,35 @@ export function pushOut(body: Body, radius: number, colliders: readonly Rect[]):
   return false
 }
 
+/**
+ * Sherikka shu qadamda yaqinlashtirmaydi, ustma-ust tushib qolgan bo'lsa yumshoq ajratadi.
+ * `from` — jismning qadamdan oldingi joyi, `push` — ajralish uchun ruxsat etilgan siljish.
+ */
+export function keepApart(
+  body: Body,
+  from: { x: number; z: number },
+  other: { x: number; z: number },
+  gap: number,
+  push: number,
+  heading: number,
+): void {
+  const allowed = Math.min(gap, Math.hypot(from.x - other.x, from.z - other.z) + push)
+  const dx = body.x - other.x
+  const dz = body.z - other.z
+  const distance = Math.hypot(dx, dz)
+  if (distance >= allowed) return
+  // Aynan bir nuqtada bo'lsa, orqaga chekinadi.
+  const nx = distance > 1e-4 ? dx / distance : -Math.sin(heading)
+  const nz = distance > 1e-4 ? dz / distance : -Math.cos(heading)
+  body.x = other.x + nx * allowed
+  body.z = other.z + nz * allowed
+  const into = body.vx * nx + body.vz * nz
+  if (into < 0) {
+    body.vx -= into * nx
+    body.vz -= into * nz
+  }
+}
+
 /** `origin` dan `dir` (birlik vektor) bo'ylab radiusli shar to'siqqacha qancha bora oladi. */
 export function castSphere(
   origin: Vec3,

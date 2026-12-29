@@ -42,6 +42,7 @@ Foydalanuvchi bilan o'zbek tilida (lotin) gaplash. To'liq reja va baza sxemasi: 
 - Kirish `src/input/input.ts` da jamlanadi; blur, pagehide va pointercancel hammasini nolga qaytaradi.
 - Kamera (`src/game/orbit.ts`): personaj orqasida, to'siqda darhol yaqinlashadi, xonada qisqaroq, yugurganda sekin orqaga o'tadi, juda yaqinda personaj xiralashadi.
 - To'qnashuv (`src/game/collision.ts`): doira va to'g'ri to'rtburchaklar, sirg'anish bilan. To'siqlar istalgan balandlikda to'sadi, ustiga chiqib bo'lmaydi. Kamera uchun alohida `CAMERA_BLOCKERS` (tom, shift, daraxt shoxlari). Yangi narsa qo'shilsa, `src/world/layout.ts` ga yoziladi va testlar kamera ichiga kirmasligini tekshiradi.
+- Sherik ham to'siq (`keepApart`, `BODY` sozlamasi): markazlar 0.66 m dan yaqinlashmaydi, kechikish tufayli ustma-ust tushsa ikkala telefon o'zini yumshoq chekintiradi, tik turgan odam turtilsa sekin yo'l beradi. Quchoqda va sherik o'rindiqda o'tirganda o'chadi. Band o'rindiqqa o'tirib bo'lmaydi.
 - Harakat FPS'ga bog'liq emas: aniq integrallash, 1/60 s dan katta qadam bo'linadi.
 - Animatsiya: model `AnimationState` (nom, tezlik, vy) oladi, idle/walk/run ni o'zi aralashtiradi. Qadam uzunligi `src/game/gait.ts` da, tovon sirpanmaydi. GLB'da ham shu shartnoma ishlatiladi.
 - Tarmoq uchun holat: `playerSnapshots` (`src/game/snapshot.ts`), sekundiga ko'pi bilan 5 marta va faqat o'zgarganda.

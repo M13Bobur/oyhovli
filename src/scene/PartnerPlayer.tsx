@@ -19,6 +19,8 @@ export function PartnerPlayer() {
     const pose = usePartner.getState().online ? partnerTrack.read(Date.now()) : null
     if (group.current) group.current.visible = pose !== null
     partnerPose.visible = pose !== null
+    partnerPose.sitting = pose?.name === 'sit'
+    partnerPose.solid = pose !== null && pose.name !== 'hug' && !(pose.name === 'sit' && pose.y > 0.2)
     if (!pose) return updateNearness(Infinity, false)
     partnerPose.x = pose.x
     partnerPose.z = pose.z

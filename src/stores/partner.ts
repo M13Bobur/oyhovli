@@ -39,7 +39,14 @@ const { getState, setState } = usePartner
 
 /** Sherikning tarmoqdan kelgan harakati va ekranda chizilgan oxirgi joyi. */
 export const partnerTrack = createRemoteTrack()
-export const partnerPose = { x: 0, z: 0, visible: false }
+export const partnerPose = {
+  x: 0,
+  z: 0,
+  visible: false,
+  /** Yo'lni to'sadi. O'rindiqda o'tirganda mebelning o'zi to'siq, quchoqda esa joy aniq belgilangan. */
+  solid: false,
+  sitting: false,
+}
 
 let room: Room | null = null
 let hugTimer: ReturnType<typeof setTimeout> | undefined
@@ -170,7 +177,7 @@ export function joinHouse(coupleId: string, meId: string, partnerId: string): ()
     opened.close()
     room = null
     partnerTrack.clear()
-    partnerPose.visible = false
+    partnerPose.visible = partnerPose.solid = partnerPose.sitting = false
     setState(EMPTY)
   }
 }

@@ -1,7 +1,7 @@
-import { MOVE } from '../config/game'
+import { BODY, MOVE } from '../config/game'
 import type { Rect } from '../world/layout'
 import { clamp, turnTowards } from './angles'
-import { pushOut } from './collision'
+import { keepApart, pushOut } from './collision'
 
 export interface Motion {
   x: number
@@ -39,6 +39,8 @@ export function stepMotion(
   dt: number,
   colliders: readonly Rect[],
   jump = false,
+  /** Sherik turgan joy: to'siq bo'lmasa `null`. */
+  other: { x: number; z: number } | null = null,
 ): void {
   if (jump && isGrounded(m)) m.vy = MOVE.jumpSpeed
   const push = Math.min(1, Math.hypot(input.x, input.y))
@@ -65,6 +67,15 @@ export function stepMotion(
     m.z += targetZ * h + (m.vz - targetZ) * travel
     m.vx = targetX + (m.vx - targetX) * keep
     m.vz = targetZ + (m.vz - targetZ) * keep
+    if (other) {
+      const inside = Math.hypot(x - other.x, z - other.z) < BODY.gap
+      keepApart(
+        m, { x, z }, other,
+        speed > 0 ? BODY.gap : BODY.yieldGap,
+        (inside ? BODY.separateSpeed : BODY.yieldSpeed) * h,
+        m.heading,
+      )
+    }
     if (!pushOut(m, MOVE.radius, colliders)) {
       m.x = x
       m.z = z

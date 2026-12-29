@@ -5,10 +5,16 @@ import type { Motion } from './movement'
 const REACH = 1.15
 const SHARPNESS = 10
 
-export function nearestSeat(m: Motion, seats: readonly Seat[]): Seat | null {
+/** `sitter` — o'tirgan sherik: uning o'rni band. */
+export function nearestSeat(
+  m: Motion,
+  seats: readonly Seat[],
+  sitter: { x: number; z: number } | null = null,
+): Seat | null {
   let best: Seat | null = null
   let bestDistance = REACH
   for (const seat of seats) {
+    if (sitter && Math.hypot(seat.x - sitter.x, seat.z - sitter.z) < 0.4) continue
     const distance = Math.hypot(seat.x - m.x, seat.z - m.z)
     if (distance < bestDistance) {
       best = seat
