@@ -88,13 +88,15 @@ export function onInputReset(listener: () => void): () => void {
 export function attachInput(): () => void {
   const controller = new AbortController()
   const { signal } = controller
-  const isControl = (target: EventTarget | null) => target instanceof HTMLInputElement
+  const isControl = (target: EventTarget | null) => 
+    target instanceof HTMLInputElement || (target instanceof Element && target.closest('dialog') !== null)
   const block = (event: Event) => {
     if (!isControl(event.target)) event.preventDefault()
   }
 
   window.addEventListener('keydown', (e) => {
-    if (e.code === 'Space' && !isControl(e.target)) {
+    if (isControl(e.target)) return
+    if (e.code === 'Space') {
       // Aks holda bo'sh joy tugmasi fokusdagi tugmani ham bosib yuboradi.
       e.preventDefault()
       if (!e.repeat) press('jump')

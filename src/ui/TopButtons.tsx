@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { SENSITIVITY, useSettings } from '../stores/settings'
 import { uz } from '../texts/uz'
+import { AccountDialog } from './AccountDialog'
 import { ExpandIcon, SettingsIcon, ShrinkIcon } from './icons'
 
 /** TypeScript turlarida `lock` yo'q; faqat ayrim brauzerlar qo'llaydi. */
@@ -37,6 +38,7 @@ function FullscreenButton() {
 
 export function TopButtons() {
   const [open, setOpen] = useState(false)
+  const [account, setAccount] = useState(false)
   const { sensitivity, setSensitivity } = useSettings()
   return (
     <div className="top-buttons">
@@ -46,6 +48,10 @@ export function TopButtons() {
         </button>
         <FullscreenButton />
       </div>
+      {open && (
+        <button type="button" className="wide" onClick={() => setAccount(true)}>{uz.account.title}</button>
+      )}
+      {account && <AccountDialog onClose={() => setAccount(false)} />}
       {open && (
         <label className="slider">
           {uz.settings.sensitivity}

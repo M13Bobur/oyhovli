@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { PlaneGeometry, type Group, type Mesh } from 'three'
 import { CharacterView } from '../characters/CharacterView'
+import { DEFAULT_CHARACTER } from '../characters/registry'
 import type { AnimationName, AnimationState } from '../characters/types'
 import { CHARACTER_SCALE, MOVE } from '../config/game'
 import { horizontalSpeed, isGrounded, stepMotion } from '../game/movement'
@@ -10,6 +11,7 @@ import { glideTo, nearestSeat } from '../game/seat'
 import { playerSnapshots } from '../game/snapshot'
 import { readMove, takePress } from '../input/input'
 import { motion, orbit, usePlayer, type Gesture } from '../stores/player'
+import { useSession } from '../stores/session'
 import { blobShadowMaterial } from '../world/geometry'
 import { OBSTACLES, SEATS, type Seat } from '../world/layout'
 import { applyFade } from './fade'
@@ -26,7 +28,7 @@ type Posture =
   | { kind: 'rise'; seat: Seat }
 
 export function LocalPlayer() {
-  const characterId = usePlayer((s) => s.characterId)
+  const characterId = useSession((s) => s.me?.characterId ?? DEFAULT_CHARACTER)
   const group = useRef<Group>(null)
   const body = useRef<Group>(null)
   const shadow = useRef<Mesh>(null)

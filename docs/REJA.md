@@ -19,6 +19,7 @@ Tasdiqlangan: 2026-12-29. Joriy holat `CLAUDE.md` da.
 | vite-plugin-pwa | 2.0.0 |
 | typescript | 7.1.2 |
 | vitest (faqat ishlab chiqishda) | 5.1.2 |
+| @electric-sql/pglite (faqat testda) | 0.6.4 |
 
 - Versiyalar `package.json` da aniq qotiriladi. React 19.4 ga R3F qo'llamaguncha o'tilmaydi.
 - `npm audit`: 4 ta o'rtacha ogohlantirish, hammasi vite-plugin-pwa → workbox-build → glob/minimatch zanjirida. Bu faqat build vositasi, brauzerga tushmaydi. 5-bosqichda qayta tekshiriladi.
@@ -60,9 +61,10 @@ oyin/
       growth.ts, hug.ts     gul bosqichi, quchoqlash (3-4-bosqich)
     input/                  joystik, klaviatura va sichqoncha uchun umumiy kirish
     scene/                  GameCanvas, CameraRig, LocalPlayer, PartnerPlayer (3-bosqich)
-    net/                    supabase.ts, channel.ts, serverTime.ts, api.ts
+    screens/                kirish, profil, juftlashish, o'yin
+    net/                    config, supabase, api, invite; channel, serverTime (3-4-bosqich)
     stores/                 session, player, partner, garden, letters
-    ui/                     kirish, juftlik, HUD, xatlar, sozlamalar
+    ui/                     tugmalar, joystik, akkaunt oynasi, keyin xatlar
 ```
 
 ## 3. Asosiy yechimlar
@@ -101,7 +103,7 @@ Barcha jadvallarda RLS yoqiladi. `anon` hech narsa ko'rmaydi.
 |---|---|---|
 | couple_id | uuid | couples, cascade |
 | slot | smallint | faqat 1 yoki 2 |
-| user_id | uuid UNIQUE | auth.users, cascade |
+| user_id | uuid UNIQUE | profiles, cascade |
 
 PK `(couple_id, slot)`. Slot 1 yoki 2 bo'lgani uchun uchinchi odam baza darajasida sig'maydi, `user_id` UNIQUE bo'lgani uchun bir kishi ikki juftlikda bo'lolmaydi.
 
@@ -109,8 +111,8 @@ PK `(couple_id, slot)`. Slot 1 yoki 2 bo'lgani uchun uchinchi odam baza darajasi
 | Ustun | Turi | Izoh |
 |---|---|---|
 | id | uuid PK | |
-| inviter_id | uuid | auth.users, cascade |
-| code_hash | text UNIQUE | kodning o'zi saqlanmaydi |
+| inviter_id | uuid | profiles, cascade |
+| code_hash | bytea UNIQUE | kodning o'zi saqlanmaydi |
 | expires_at | timestamptz | 24 soat |
 | used_at | timestamptz null | |
 | created_at | timestamptz | |
@@ -146,9 +148,9 @@ O'sish = `grown_seconds + (min(hozir, wet_until) − watered_at)`. Nam paytda o'
 ### Ruxsatlar
 | Jadval | O'qish | Yozish |
 |---|---|---|
-| profiles | o'zi va sherigi | faqat o'zi |
+| profiles | o'zi va sherigi | faqat o'zi yaratadi |
 | couples, couple_members | shu juftlik | faqat server funksiyasi |
-| invites | faqat egasi (hash ustunisiz) | faqat server funksiyasi |
+| invites | hech kim | faqat server funksiyasi |
 | invite_attempts | hech kim | faqat server funksiyasi |
 | flowers, letters | shu juftlik | faqat server funksiyasi |
 
