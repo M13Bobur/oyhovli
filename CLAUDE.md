@@ -12,7 +12,7 @@ Foydalanuvchi bilan o'zbek tilida (lotin) gaplash. To'liq reja va baza sxemasi: 
 
 ## Buyruqlar
 
-`npm run dev`, `npm run dev:telefon` (Wi-Fi orqali), `npm run typecheck`, `npm test`, `npm run build`.
+`npm run dev`, `npm run telefon` (build qilib, Wi-Fi orqali 5180-portda ochadi), `npm run typecheck`, `npm test`, `npm run build`.
 
 ## Ish qoidalari
 
