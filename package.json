@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "dev:telefon": "vite --host",
+    "dev:telefon": "vite --host --port 5180 --strictPort",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "build": "tsc --noEmit && vite build",
