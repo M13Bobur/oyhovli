@@ -17,6 +17,7 @@ Taxminan 10 daqiqa. Hammasi bepul tarifda.
 3. "Success" chiqishi kerak. Xato chiqsa, hech narsa o'zgarmagan bo'ladi: xato matnini menga yuboring. Faylni ikkinchi marta ishga tushirsangiz "already exists" chiqadi, bu normal.
 
 4. Xuddi shu yo'l bilan [`supabase/migrations/0002_jonli_kanal.sql`](../supabase/migrations/0002_jonli_kanal.sql) ni ham ishga tushiring. Usiz sherigingiz ko'rinmaydi, yuqorida "Ulanmoqda…" yozuvi turadi.
+5. Oxirida [`supabase/migrations/0003_gul_va_xat.sql`](../supabase/migrations/0003_gul_va_xat.sql) ni ham ishga tushiring. Usiz gul ekib va xat yuborib bo'lmaydi.
 
 ## 3. Kirish sozlamalari
 

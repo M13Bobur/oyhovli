@@ -8,7 +8,8 @@ Foydalanuvchi bilan o'zbek tilida (lotin) gaplash. To'liq reja va baza sxemasi: 
 - 1-bosqich: qayta ishlandi (uchinchi shaxs kamerasi, joystik, yangi sahna). foydalanuvchi 2-bosqichga o'tishni tasdiqladi (2026-12-29). Haqiqiy telefonda FPS hali tasdiqlanmagan.
 - 2-bosqich: tayyor, haqiqiy Supabase'da ro'yxatdan o'tish va juftlashish ishladi (2026-12-29).
 - 3-bosqich: tayyor, haqiqiy Supabase'da sherik ko'rinishi tasdiqlandi (2026-12-29). Quchoqlash, qayta ulanish va telefondagi FPS bo'yicha foydalanuvchi hali xabar bermagan.
-- Keyingi: foydalanuvchi "davom et" desa, 4-bosqich (gullar, xatlar, kunlar hisobi).
+- 4-bosqich: kod tayyor, sinov serverida ikki oynada tekshirildi (2026-12-29). Haqiqiy Supabase'da `0003_gul_va_xat.sql` ishga tushirilishi va tekshirilishi kerak.
+- Keyingi: foydalanuvchi "davom et" desa, 5-bosqich (PWA, unumdorlik, hajm, `docs/JOYLASH.md`).
 
 ## Buyruqlar
 
@@ -57,5 +58,9 @@ Foydalanuvchi bilan o'zbek tilida (lotin) gaplash. To'liq reja va baza sxemasi: 
 - Taklif kodini server qayta ko'rsatmaydi (faqat hash), kod yaratgan qurilmaning localStorage'ida turadi. Taklif kutilayotganda holat 5 soniyada bir tekshiriladi.
 - Supabase xatolari `src/net/api.ts` da `uz.errors` kalitiga aylantiriladi, `error.code` bo'yicha.
 - Juftlik `accept_invite` ichida yaratiladi; 2 kishi chegarasi baza cheklovi bilan ta'minlanadi.
-- Gul o'sishi vaqt belgilaridan hisoblanadi, cron yo'q.
+- Gul o'sishi vaqt belgilaridan hisoblanadi (`src/game/growth.ts` va `water_flower`), cron yo'q. Suvi 20 soatdan kam qolsa sug'orish taklif qilinadi.
+- Gul turlari faqat `src/world/flowers.ts` da, joylari `PLOTS` (`src/world/layout.ts`). Ekish va sug'orish harakat tugmasida: gulzor yonida o'tirish o'rniga shu chiqadi.
+- Baza `garden_changed` va `letters_changed` signalini ma'lumotsiz yuboradi; telefon ro'yxatni qayta o'qiydi, qayta ulanganda ham.
+- Xat: 1–1000 belgi, kuniga 100 tagacha. O'chirish va tahrirlash yo'q. Oynada ko'ringan xat o'qilgan hisoblanadi.
+- Modal oynalar `src/ui/Dialog.tsx` orqali.
 - Pozitsiya standart 5 Hz: bepul tarifda butun loyihaga sekundiga 100 xabar.

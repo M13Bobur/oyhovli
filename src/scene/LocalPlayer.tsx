@@ -9,6 +9,7 @@ import { fadeFor } from '../game/orbit'
 import { glideTo, nearestSeat } from '../game/seat'
 import { playerSnapshots } from '../game/snapshot'
 import { readMove, takePress } from '../input/input'
+import { runGardenAction } from '../stores/garden'
 import { cancelHug, usePartner } from '../stores/partner'
 import { motion, orbit, usePlayer } from '../stores/player'
 import { useSession } from '../stores/session'
@@ -48,7 +49,7 @@ export function LocalPlayer() {
 
     const now = posture.current
     if (now.kind === 'free') {
-      if (act && isGrounded(motion)) {
+      if (act && isGrounded(motion) && !runGardenAction()) {
         posture.current = { kind: 'sit', seat: nearestSeat(motion, SEATS) }
         setSitting(true)
       } else {

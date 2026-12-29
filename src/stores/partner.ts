@@ -6,6 +6,8 @@ import { isGrounded } from '../game/movement'
 import { playerSnapshots } from '../game/snapshot'
 import { openRoom, type Room } from '../net/room'
 import { OBSTACLES } from '../world/layout'
+import { loadGarden } from './garden'
+import { loadLetters } from './letters'
 import { motion, usePlayer } from './player'
 import { refresh } from './session'
 
@@ -129,7 +131,13 @@ export function joinHouse(coupleId: string, meId: string, partnerId: string): ()
   const opened = openRoom({
     topic: `couple:${coupleId}`,
     userId: meId,
-    onLink: (linked) => setState({ linked }),
+    onLink: (linked) => {
+      setState({ linked })
+      if (!linked) return
+      // Uzilgan paytdagi signallar yo'qolgan bo'lishi mumkin.
+      void loadGarden()
+      void loadLetters()
+    },
     onPresence: (ids) => {
       if (ids.has(partnerId)) setOnline(true)
       else if (getState().online) leaveTimer ??= setTimeout(() => setOnline(false), LEAVE_GRACE_MS)
@@ -139,6 +147,8 @@ export function joinHouse(coupleId: string, meId: string, partnerId: string): ()
     },
     onMessage: (event, payload) => {
       if (event === 'couple_ended') return void refresh()
+      if (event === 'garden_changed') return void loadGarden()
+      if (event === 'letters_changed') return void loadLetters()
       // O'z akkauntimning ikkinchi oynasi ham shu kanalda bo'lishi mumkin.
       if (payload['from'] !== partnerId) return
       if (event === 'move') {

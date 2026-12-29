@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react'
 import { press, type Press } from '../input/input'
+import { gardenAction, useGarden } from '../stores/garden'
 import { askHug, usePartner } from '../stores/partner'
 import { usePlayer } from '../stores/player'
 import { uz } from '../texts/uz'
-import { HugIcon, JumpIcon, SitIcon, StandIcon } from './icons'
+import { DropIcon, HugIcon, JumpIcon, SitIcon, SproutIcon, StandIcon } from './icons'
 
 function PressButton({ name, label, children }: { name: Press; label: string; children: ReactNode }) {
   return (
@@ -21,8 +22,13 @@ function PressButton({ name, label, children }: { name: Press; label: string; ch
   )
 }
 
+const ACTION_ICONS = { sit: SitIcon, stand: StandIcon, plant: SproutIcon, water: DropIcon }
+
 export function ActionButtons() {
   const sitting = usePlayer((s) => s.sitting)
+  const garden = useGarden(gardenAction)
+  const action = sitting ? 'stand' : garden ?? 'sit'
+  const ActionIcon = ACTION_ICONS[action]
   const canAsk = usePartner((s) => s.near && s.hug.phase === 'none')
   return (
     <div className="actions">
@@ -32,8 +38,8 @@ export function ActionButtons() {
           <span>{uz.actions.hug}</span>
         </button>
       )}
-      <PressButton name="action" label={sitting ? uz.actions.stand : uz.actions.sit}>
-        {sitting ? <StandIcon /> : <SitIcon />}
+      <PressButton name="action" label={uz.actions[action]}>
+        <ActionIcon />
       </PressButton>
       <PressButton name="jump" label={uz.actions.jump}>
         <JumpIcon />

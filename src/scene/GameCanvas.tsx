@@ -4,6 +4,7 @@ import { PerformanceMonitor } from '@react-three/drei/core/PerformanceMonitor'
 import { NoToneMapping } from 'three'
 import { GAME } from '../config/game'
 import { uz } from '../texts/uz'
+import { Garden } from '../world/Garden'
 import { House } from '../world/House'
 import { Interior } from '../world/Interior'
 import { Scenery } from '../world/Scenery'
@@ -30,6 +31,7 @@ export function GameCanvas() {
       <Sky />
       <Scenery />
       <Yard />
+      <Garden />
       <House />
       <Interior />
       <LocalPlayer />

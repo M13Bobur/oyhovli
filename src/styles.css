@@ -69,7 +69,7 @@ main { position: relative; height: 100dvh; }
   position: absolute;
   top: calc(env(safe-area-inset-top) + 10px);
   left: calc(env(safe-area-inset-left) + 10px);
-  max-width: calc(100% - 140px);
+  max-width: calc(100% - 194px);
   display: grid;
   justify-items: start;
   gap: 6px;
@@ -189,7 +189,7 @@ button:disabled { opacity: 0.55; cursor: default; }
 .field { display: grid; gap: 6px; font-size: 0.9rem; font-weight: 700; }
 
 /* 16px dan kichik matnda iPhone sahifani kattalashtirib yuboradi. */
-.field input {
+.field input, .field textarea {
   width: 100%;
   min-height: 48px;
   padding: 0 14px;
@@ -205,7 +205,8 @@ button:disabled { opacity: 0.55; cursor: default; }
   touch-action: manipulation;
 }
 
-.field input:focus-visible { outline: 3px solid var(--accent); border-color: var(--ink); }
+.field textarea { padding: 10px 14px; line-height: 1.4; resize: none; touch-action: pan-y; }
+.field input:focus-visible, .field textarea:focus-visible { outline: 3px solid var(--accent); border-color: var(--ink); }
 .field input.code { font-size: 20px; letter-spacing: 0.12em; text-transform: uppercase; }
 
 .card button { min-height: 48px; padding: 0 16px; background: #f0e3d0; font-size: 0.95rem; touch-action: manipulation; }
@@ -264,3 +265,38 @@ dialog.card::backdrop { background: rgb(60 45 38 / 0.5); }
 .prompt p { margin: 0; overflow-wrap: anywhere; }
 .prompt button { padding: 0 18px; background: #f0e3d0; touch-action: manipulation; }
 .prompt button.main { background: var(--ink); color: var(--paper); }
+
+.garden-hint {
+  position: absolute;
+  right: calc(env(safe-area-inset-right) + 18px);
+  bottom: calc(env(safe-area-inset-bottom) + 126px);
+  max-width: min(300px, 60vw);
+  pointer-events: none;
+}
+
+.flower-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.flower-grid button { display: flex; align-items: center; gap: 10px; }
+.swatch { flex: none; width: 24px; height: 24px; border: 2px solid var(--ink); border-radius: 50%; }
+
+.top-buttons .mail { position: relative; }
+.badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 22px;
+  padding: 0 5px;
+  border-radius: 11px;
+  background: #a83f3c;
+  color: #fff;
+  font-size: 0.75rem;
+  line-height: 22px;
+}
+
+.letters { width: min(560px, calc(100% - 24px)); }
+.row.spread { justify-content: space-between; }
+.letter-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.letter { padding: 12px 14px; border-radius: 16px; background: #fbe6e2; }
+.letter.mine { background: #e6f0d6; }
+.card .letter-head { font-size: 0.8rem; }
+.card .letter-body { margin-top: 4px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.new { margin-left: 8px; padding: 1px 8px; border-radius: 8px; background: #a83f3c; color: #fff; font-weight: 700; }

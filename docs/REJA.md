@@ -162,7 +162,7 @@ O'sish = `grown_seconds + (min(hozir, wet_until) − watered_at)`. Nam paytda o'
 | `leave_couple()` | Juftlikni yakunlaydi |
 | `delete_my_account()` | Juftlikni yakunlab, foydalanuvchini `auth.users` dan o'chiradi. service_role kaliti kerak bo'lmaydi |
 | `plant_flower(plot, species)`, `water_flower(id)` | Server vaqti bilan |
-| `send_letter(body)`, `mark_letter_read(id)` | Muallif serverda aniqlanadi; faqat qabul qiluvchi "o'qildi" qiladi |
+| `send_letter(body)`, `mark_letters_read(ids)` | Muallif serverda aniqlanadi; faqat qabul qiluvchi "o'qildi" qiladi |
 | `server_now()` | Vaqt farqi uchun |
 
 Funksiyalar `security definer`, `search_path` bo'sh, faqat `authenticated` uchun ochiq. Taklif havolasida kod `#` dan keyin turadi, shuning uchun hosting loglariga tushmaydi.
@@ -171,7 +171,7 @@ Funksiyalar `security definer`, `search_path` bo'sh, faqat `authenticated` uchun
 
 - Bitta private kanal: `couple:<couple_id>`. `realtime.messages` dagi RLS faqat shu juftlik a'zosiga ruxsat beradi. Dashboard'da "Allow public access" o'chiriladi.
 - **Broadcast (mijozdan):** `move`, `stop`, `hug_request`, `hug_accept`, `hug_decline`, `hug_cancel`.
-- **Broadcast (bazadan):** `garden_changed`, `letter_new`, `couple_ended`. Faqat signal yuboriladi, xat matni emas, chunki Supabase bu xabarlarni 72 soat saqlaydi.
+- **Broadcast (bazadan):** `garden_changed`, `letters_changed`, `couple_ended`. Faqat signal yuboriladi, xat matni emas, chunki Supabase bu xabarlarni 72 soat saqlaydi.
 - **Presence:** faqat onlayn/oflayn.
 - **Silliqlik:** sherik taxminan 280 ms kechikish bilan ikki nuqta orasida interpolatsiya qilinadi. Katta uzilishda joyiga ko'chiriladi.
 - **Qayta ulanish:** kutish vaqti ortib boradi (1 s dan 15 s gacha), sahifa ko'ringanda yoki internet qaytganda darhol. Ulangach gullar, xatlar va pozitsiya yangilanadi.

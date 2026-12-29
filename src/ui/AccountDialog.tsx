@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { deleteAccount, leaveCouple, signOut, useSession } from '../stores/session'
 import { uz } from '../texts/uz'
+import { Dialog } from './Dialog'
 import { ErrorText } from './ErrorText'
 import { useTask } from './useTask'
 
@@ -10,14 +11,9 @@ const DANGER = {
 }
 
 export function AccountDialog({ onClose }: { onClose: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null)
   const partner = useSession((s) => s.partner)
   const [asking, setAsking] = useState<keyof typeof DANGER | null>(null)
   const { busy, error, run, clear } = useTask()
-
-  useEffect(() => {
-    if (!dialog.current?.open) dialog.current?.showModal()
-  }, [])
 
   const ask = (what: keyof typeof DANGER | null) => {
     clear()
@@ -25,8 +21,7 @@ export function AccountDialog({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <dialog ref={dialog} className="card" aria-labelledby="account-title" onClose={onClose}>
-      <h2 id="account-title">{uz.account.title}</h2>
+    <Dialog title={uz.account.title} onClose={onClose}>
       {asking ? (
         <>
           <p>{DANGER[asking].warning}</p>
@@ -49,6 +44,6 @@ export function AccountDialog({ onClose }: { onClose: () => void }) {
           <button type="button" onClick={() => ask('remove')}>{uz.account.remove}</button>
         </>
       )}
-    </dialog>
+    </Dialog>
   )
 }

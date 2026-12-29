@@ -73,6 +73,11 @@ export const YARD_ITEMS = {
   bench: rect(-3.6, 1.05, 1.8, 0.65, 0.95),
 } as const satisfies Record<string, Collider>
 
+/** Gul joylari, raqami bazadagi plot_index: har gulzorda ikki qatorda 6 tadan. */
+export const PLOTS: readonly { x: number; z: number }[] = [YARD_ITEMS.bedLeft, YARD_ITEMS.bedRight].flatMap((bed) =>
+  [-1, 0, 1].flatMap((row) => [-0.5, 0.5].map((dx) => ({ x: bed.x + dx, z: bed.z + row * 0.95 }))),
+)
+
 export interface TreeSpec {
   x: number
   z: number
