@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { BODY, MOVE } from '../config/game'
 import { OBSTACLES, SEATS } from '../world/layout'
 import { horizontalSpeed, stepMotion, type Motion } from './movement'
-import { nearestSeat } from './seat'
+import { nearestSeat, seatPlace, takenSpot } from './seat'
 
 const at = (x: number, z: number, heading = 0): Motion => ({ x, y: 0, z, vx: 0, vy: 0, vz: 0, heading })
 const away = { x: 0, y: 1 }
@@ -101,5 +101,20 @@ describe('personajlar bir-birining ichidan o\'tmaydi', () => {
     const m = at(0, 0.5)
     for (let i = 0; i < 120; i++) stepMotion(m, still, 0, 1 / 60, [wall], false, { x: 0, z: 0.8 })
     expect(m.z).toBeGreaterThanOrEqual(0.1 + MOVE.radius - 1e-6)
+  })
+
+  it('divanda yolg\'iz yotadi, sherik kelsa ikkalasi o\'tiradi', () => {
+    const [left, right] = SEATS as [(typeof SEATS)[number], (typeof SEATS)[number]]
+    const alone = seatPlace(left, SEATS, null)
+    expect(alone.lying).toBe(true)
+    // Yotgan odam boshi turgan o'rindiqni band qiladi, ikkinchisi bo'sh qoladi.
+    const taken = takenSpot(alone, true, SEATS)
+    expect(taken).toBe(left)
+    expect(nearestSeat(at(right.exitX, right.exitZ), SEATS, taken)).toBe(right)
+    expect(seatPlace(right, SEATS, taken)).toMatchObject({ lying: false, x: right.x, z: right.z })
+    expect(seatPlace(left, SEATS, right).lying).toBe(false)
+    // Boshqa joyda o'tirgan sherik xalaqit bermaydi, skameykada yotilmaydi.
+    expect(seatPlace(left, SEATS, SEATS[4]!).lying).toBe(true)
+    expect(seatPlace(SEATS[2]!, SEATS, null).lying).toBe(false)
   })
 })

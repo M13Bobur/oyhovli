@@ -261,7 +261,8 @@ const plain: Part[] = [
   ...[-1, 1].flatMap((s) => [
     box([sofa.w, 0.55, 0.24], [sofa.x, 0.33, sofa.z + s * (sofa.d / 2 - 0.12)], C.tealDark),
     box([0.64, 0.17, 0.78], [sofa.x + 0.14, 0.48, sofa.z + s * 0.4], C.teal),
-    box([0.16, 0.38, 0.4], [sofa.x + 0.02, 0.72, sofa.z + s * 0.45], s < 0 ? C.mustard : C.cream, [0, 0, 0.3]),
+    // Yostiqlar ikki chetda: yotganda bosh shunga qo'yiladi.
+    box([0.46, 0.34, 0.14], [sofa.x + 0.16, 0.7, sofa.z + s * 0.74], s < 0 ? C.mustard : C.cream, [s * 0.35, 0, 0]),
   ]),
   tube([0.12, 0.1, 0.12], [low.x, 0.46, low.z - 0.2], C.white),
   block([0.24, 0.05, 0.32], [low.x + 0.04, 0.44, low.z + 0.25], C.red),

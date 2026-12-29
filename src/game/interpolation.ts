@@ -16,7 +16,7 @@ export interface RemotePose extends AnimationState {
   heading: number
 }
 
-const POSTURES: ReadonlySet<AnimationName> = new Set(['sit', 'hug', 'wave'])
+const POSTURES: ReadonlySet<AnimationName> = new Set(['sit', 'lie', 'hug', 'wave'])
 const INTERVAL_MS = 1000 / SYNC.rate
 
 /** Tarmoqdan kelgan xabarni tekshiradi: buzuq qiymat sahnaga o'tmaydi. */

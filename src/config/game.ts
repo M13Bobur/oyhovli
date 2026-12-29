@@ -74,10 +74,10 @@ export const CAMERA = {
   startPitch: 0.07,
   minPitch: -0.2,
   maxPitch: 1.15,
-  startDistance: 5,
+  startDistance: 4,
   minDistance: 1.7,
   maxDistance: 7.5,
-  indoorScale: 0.68,
+  indoorScale: 0.72,
   /** Kamera atrofidagi bo'sh joy; yaqin kesish tekisligidan katta bo'lishi shart. */
   radius: 0.2,
   minHeight: 0.25,

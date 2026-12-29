@@ -1,14 +1,18 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
+import { uz } from '../texts/uz'
+import { CloseIcon } from './icons'
 
 /** Ekran shuncha pikseldan ko'p qisqarsa, klaviatura ochilgan. */
 const KEYBOARD_MIN = 100
 /** Yotiq telefonda klaviatura ustida juda oz joy qoladi. */
 const TIGHT_HEIGHT = 260
 
-export function Dialog({ title, onClose, className = '', children }: {
+export function Dialog({ title, onClose, className = '', closeButton = false, children }: {
   title: string
   onClose: () => void
   className?: string
+  /** Sarlavha yonida yopish tugmasi. */
+  closeButton?: boolean
   children: ReactNode
 }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -41,7 +45,12 @@ export function Dialog({ title, onClose, className = '', children }: {
   }, [])
   return (
     <dialog ref={ref} tabIndex={-1} className={`card ${className}`} aria-label={title} onClose={onClose}>
-      <h2>{title}</h2>
+      {closeButton ? (
+        <header>
+          <h2>{title}</h2>
+          <button type="button" aria-label={uz.common.close} onClick={onClose}><CloseIcon /></button>
+        </header>
+      ) : <h2>{title}</h2>}
       {children}
     </dialog>
   )

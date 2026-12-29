@@ -25,6 +25,20 @@ export function nearestSeat(
   return best
 }
 
+type Spot = { x: number; z: number }
+
+/** Sherik egallagan o'rindiq joyi. Yotgan bo'lsa, boshi turgan o'rindiq. */
+export function takenSpot(at: Spot, lying: boolean, seats: readonly Seat[]): Spot {
+  if (!lying) return at
+  return seats.find(({ lie }) => lie && Math.hypot(lie.x - at.x, lie.z - at.z) < 0.4) ?? at
+}
+
+/** Divan bo'sh bo'lsa yotadi, sherik yoniga o'tirsa ikkalasi o'tiradi. */
+export function seatPlace(seat: Seat, seats: readonly Seat[], sitter: Spot | null): NonNullable<Seat['lie']> & { lying: boolean } {
+  const shared = sitter && seats.some((s) => s !== seat && s.lie && Math.hypot(s.x - sitter.x, s.z - sitter.z) < 0.4)
+  return seat.lie && !shared ? { ...seat.lie, lying: true } : { ...seat, lying: false }
+}
+
 /** O'rindiqqa o'tirish yoki undan turish paytida silliq siljitadi. Yetib borsa `true`. */
 export function glideTo(m: Motion, x: number, y: number, z: number, heading: number, dt: number): boolean {
   const keep = Math.exp(-SHARPNESS * dt)

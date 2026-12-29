@@ -12,9 +12,11 @@ interface LettersState {
   hasOlder: boolean
   /** Oyna yopilsa ham yozib bo'linmagan xat yo'qolmaydi. */
   draft: string
+  /** Hozir yuborilayotgan xat matni. */
+  pending: string | null
 }
 
-const EMPTY: LettersState = { letters: [], loaded: false, hasOlder: false, draft: '' }
+const EMPTY: LettersState = { letters: [], loaded: false, hasOlder: false, draft: '', pending: null }
 
 export const useLetters = create<LettersState>()(() => EMPTY)
 const { getState, setState } = useLetters
@@ -42,9 +44,18 @@ export function loadOlder(): Promise<void> {
 
 export async function sendLetter(): Promise<void> {
   const { draft } = getState()
-  await api.sendLetter(draft)
-  if (getState().draft === draft) setState({ draft: '' })
-  await loadLetters()
+  const mine = session
+  setState({ draft: '', pending: draft.trim() })
+  try {
+    await api.sendLetter(draft)
+    await loadLetters()
+  } catch (error) {
+    // Ketmagan xat yozuv maydoniga qaytadi.
+    if (mine === session) setState({ draft: [draft, getState().draft].filter(Boolean).join('\n') })
+    throw error
+  } finally {
+    if (mine === session) setState({ pending: null })
+  }
 }
 
 export const setDraft = (draft: string): void => setState({ draft })

@@ -47,7 +47,8 @@ export const partnerPose = {
   visible: false,
   /** Yo'lni to'sadi. O'rindiqda o'tirganda mebelning o'zi to'siq, quchoqda esa joy aniq belgilangan. */
   solid: false,
-  sitting: false,
+  /** O'tirgan yoki yotgan bo'lsa, band qilgan o'rindig'i. */
+  sitter: null as { x: number; z: number } | null,
 }
 
 let room: Room | null = null
@@ -179,7 +180,8 @@ export function joinHouse(coupleId: string, meId: string, partnerId: string): ()
     opened.close()
     room = null
     partnerTrack.clear()
-    partnerPose.visible = partnerPose.solid = partnerPose.sitting = false
+    partnerPose.visible = partnerPose.solid = false
+    partnerPose.sitter = null
     setState(EMPTY)
   }
 }

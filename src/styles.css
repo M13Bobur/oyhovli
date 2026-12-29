@@ -313,20 +313,62 @@ dialog.card::backdrop { background: rgb(60 45 38 / 0.5); }
   line-height: 22px;
 }
 
-.letters { width: min(560px, calc(100% - 24px)); }
-/* Yotiq telefonda klaviatura bilan: faqat yozuv maydoni va yonida tugmalar. */
-.letters[data-keyboard='tight'] { width: min(540px, calc(100% - 24px)); padding: 8px; border-radius: 18px; }
-.letters[data-keyboard='tight'] > :not(form),
-.letters[data-keyboard='tight'] .hint { display: none; }
-.letters[data-keyboard='tight'] form { grid-template-columns: 1fr auto; gap: 8px; }
-.letters[data-keyboard='tight'] .field { gap: 0; font-size: 0; }
-.letters[data-keyboard='tight'] textarea { height: 100%; min-height: 0; }
-.letters[data-keyboard='tight'] .error { grid-column: 1 / -1; grid-row: 1; }
-.letters[data-keyboard='tight'] .row { flex-direction: column; align-items: stretch; }
-.row.spread { justify-content: space-between; }
-.letter-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.letter { padding: 12px 14px; border-radius: 16px; background: #fbe6e2; }
-.letter.mine { background: #e6f0d6; }
-.card .letter-head { font-size: 0.8rem; }
-.card .letter-body { margin-top: 4px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
-.new { margin-left: 8px; padding: 1px 8px; border-radius: 8px; background: #a83f3c; color: #fff; font-weight: 700; }
+/* Xatlar: tepada sarlavha, o'rtada suhbat, pastda yozuv maydoni. */
+dialog.letters {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: min(560px, 100%);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0 auto;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  border-radius: 0;
+  overflow: hidden;
+}
+dialog.letters[data-keyboard] { height: var(--view-height); max-height: none; margin: 0 auto; padding-bottom: 0; }
+@media (min-width: 600px) and (min-height: 600px) {
+  dialog.letters:not([data-keyboard]) { height: min(720px, calc(100dvh - 48px)); margin: auto; border-radius: 24px; }
+}
+.letters header { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 18px; border-bottom: 1px solid #eadcc8; }
+.letters header button { display: grid; place-items: center; width: 44px; min-height: 44px; padding: 0; background: none; }
+/* Yotiq telefonda klaviatura ustida joy oz: sarlavha yashirinadi. */
+.letters[data-keyboard='tight'] header { display: none; }
+.letters[data-keyboard='tight'] textarea { max-height: 70px; }
+
+.letter-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column-reverse;
+  gap: 6px;
+  min-height: 0;
+  margin: 0;
+  padding: 12px 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  touch-action: pan-y;
+}
+.letter { align-self: flex-start; max-width: 82%; padding: 8px 12px; border-radius: 18px 18px 18px 6px; background: #fbe6e2; }
+.letter.mine { align-self: flex-end; border-radius: 18px 18px 6px; background: #e6f0d6; }
+.letter.pending { opacity: 0.65; }
+.letter p { white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.letter small { display: block; margin-top: 2px; font-size: 0.72rem; text-align: right; }
+.letter-day { align-self: center; margin: 8px 0 2px; padding: 3px 12px; border-radius: 10px; background: #f0e3d0; font-size: 0.75rem; font-weight: 700; }
+.letters-older { align-self: center; }
+.letters-empty { margin: auto; text-align: center; }
+
+.composer { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; padding: 8px 10px; border-top: 1px solid #eadcc8; }
+.composer .error { width: 100%; }
+.composer .count { position: absolute; right: 72px; top: -20px; padding: 0 8px; border-radius: 8px; background: var(--paper); font-size: 0.75rem; font-weight: 700; }
+.composer .field { flex: 1; min-width: 0; }
+.composer textarea { display: block; min-height: 46px; max-height: 132px; border-radius: 23px; }
+.composer textarea:focus-visible { outline: none; border-color: var(--ink); }
+.composer .send { display: grid; place-items: center; width: 46px; min-height: 46px; padding: 0; border-radius: 50%; }
+/* iPhone klaviatura panelining suzuvchi tugmalari yuborish tugmasini yopib qo'ymasin. */
+@supports (-webkit-touch-callout: none) {
+  @media (orientation: portrait) {
+    .letters[data-keyboard] .composer { padding-bottom: 56px; }
+  }
+}

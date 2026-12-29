@@ -39,6 +39,7 @@ const REST: Pose = {
 }
 
 const { sin, cos, abs, max } = Math
+const LYING = -Math.PI / 2
 
 /** Qo'l uchun manfiy X — oldinga, chap (+X) qo'l uchun musbat Z — tashqariga. */
 export const POSES: Record<AnimationName, (c: PoseContext) => Pose> = {
@@ -124,6 +125,23 @@ export const POSES: Record<AnimationName, (c: PoseContext) => Pose> = {
     legRX: -1.4 - sin(t * 1.6) * 0.06,
     tailX: 0.35,
     tailY: sin(t * 1.4) * 0.25,
+  }),
+  // Chalqancha: tana orqaga yotadi, qo'llar qorinda, dum oyoqlar orasida.
+  lie: ({ t }) => ({
+    ...REST,
+    hipY: 0.23 + sin(t * 1.6) * 0.008,
+    lean: LYING,
+    headX: 0.3,
+    headZ: sin(t * 0.5) * 0.08,
+    armLX: -0.75,
+    armRX: -0.75,
+    armLZ: -0.5,
+    armRZ: 0.5,
+    legLX: LYING - 0.12 + sin(t * 1.3) * 0.05,
+    legRX: LYING - 0.12 - sin(t * 1.3) * 0.05,
+    ears: 0.1,
+    tailX: -1.25,
+    tailY: sin(t * 1.2) * 0.1,
   }),
   hug: ({ t }) => ({
     ...REST,

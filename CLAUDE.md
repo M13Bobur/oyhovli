@@ -29,7 +29,7 @@ Foydalanuvchi bilan o'zbek tilida (lotin) gaplash. To'liq reja va baza sxemasi: 
 ## Qat'iy talablar
 
 - TypeScript strict. Interfeys matnlari faqat `src/texts/uz.ts` da.
-- Personajlar faqat `src/characters/registry.ts` da. Animatsiyalar: idle, walk, run, jump, sit, hug, wave. Dizayn original.
+- Personajlar faqat `src/characters/registry.ts` da. Animatsiyalar: idle, walk, run, jump, sit, lie, hug, wave. Dizayn original.
 - Pozitsiya faqat Broadcast orqali, ko'pi bilan 10 Hz, faqat harakatda, bazaga yozilmaydi.
 - Barcha jadvallarda RLS, kanallar private. service_role / secret kalit frontendga tushmaydi.
 - Fizika dvigateli va real vaqtli og'ir soyalar yo'q. DPR cheklangan, takroriy obyektlar instancing bilan.
@@ -47,6 +47,7 @@ Foydalanuvchi bilan o'zbek tilida (lotin) gaplash. To'liq reja va baza sxemasi: 
 - To'qnashuv (`src/game/collision.ts`): doira va to'g'ri to'rtburchaklar, sirg'anish bilan. To'siq ustiga chiqib bo'lmaydi, `base` va `over` uning qaysi balandlikda to'sishini bildiradi. Kamera uchun alohida `CAMERA_BLOCKERS` (tom, shift, daraxt shoxlari). Yangi narsa qo'shilsa, `src/world/layout.ts` ga yoziladi va testlar kamera ichiga kirmasligini tekshiradi.
 - Uy ikki qavatli: ikkinchi qavat poli `UPPER` (3.1 m), oyoq ostidagi pol `floorAt(x, z, y)`, zina fizikada silliq qiyalik. Joylashuv `LOFT`, `STAIRS`, `LOFT_FURNITURE`, `LOFT_WALLS` da (`src/world/layout.ts`). O'rindiqda `floor` bor; to'qnashuv, quchoqlash va o'tirish faqat bir qavatda ishlaydi. Yangi mebel qo'shilsa, testlar ikkala qavatda ham yo'l ochiqligini tekshiradi.
 - Uy ichi uslubi: iliq yog'och devor (`indoorWoodMaterial`), to'q to'sinlar, moviy-yashil, qizil va xantal rang matolar.
+- Divanda "O'tirish" bosilsa yotadi (`Seat.lie`), sherik yoniga o'tirsa ikkalasi o'tiradi, u tursa yana yotadi. Har telefon buni sherik holatidan o'zi hisoblaydi (`seatPlace`), alohida xabar yo'q.
 - Sherik ham to'siq (`keepApart`, `BODY` sozlamasi): markazlar 0.66 m dan yaqinlashmaydi, kechikish tufayli ustma-ust tushsa ikkala telefon o'zini yumshoq chekintiradi, tik turgan odam turtilsa sekin yo'l beradi. Quchoqda va sherik o'rindiqda o'tirganda o'chadi. Band o'rindiqqa o'tirib bo'lmaydi.
 - Harakat FPS'ga bog'liq emas: aniq integrallash, 1/60 s dan katta qadam bo'linadi.
 - Animatsiya: model `AnimationState` (nom, tezlik, vy) oladi, idle/walk/run ni o'zi aralashtiradi. Qadam uzunligi `src/game/gait.ts` da, tovon sirpanmaydi. GLB'da ham shu shartnoma ishlatiladi.
@@ -76,7 +77,7 @@ Foydalanuvchi bilan o'zbek tilida (lotin) gaplash. To'liq reja va baza sxemasi: 
 - Ekin turlari (gul va sabzavot) faqat `src/world/species.ts` da (three.js'siz ma'lumot), modellari `src/world/speciesModels.ts` da, tanlash oynasidagi rasmlar shu modellardan bir marta chiziladi (`src/world/thumbnails.ts`), joylari `PLOTS` (`src/world/layout.ts`). Ekish va sug'orish harakat tugmasida: gulzor yonida o'tirish o'rniga shu chiqadi.
 - Yig'ish: faqat pishgan sabzavot (`harvest_flower`), ikkalasi ham yig'a oladi, joy darhol bo'shaydi. Yetilish vaqti (48 soat) bazada va `src/game/growth.ts` da bir xil bo'lishi shart. Gullar yig'ilmaydi, hosil sanalmaydi.
 - Baza `garden_changed` va `letters_changed` signalini ma'lumotsiz yuboradi; telefon ro'yxatni qayta o'qiydi, qayta ulanganda ham.
-- Xat: 1–1000 belgi, kuniga 100 tagacha. O'chirish va tahrirlash yo'q. Oynada ko'ringan xat o'qilgan hisoblanadi.
+- Xat: 1–1000 belgi, kuniga 100 tagacha. O'chirish va tahrirlash yo'q. Oynada ko'ringan xat o'qilgan hisoblanadi. Ko'rinishi suhbat kabi: yangisi pastda, yozuv maydoni pastda, yuborilgach klaviatura ochiq qoladi (`data-keep-focus`), ketmagan xat maydonga qaytadi.
 - Modal oynalar `src/ui/Dialog.tsx` orqali: ochilganda maydon tanlanmaydi (klaviatura o'zi chiqmasin), klaviatura ochilsa oyna ko'rinadigan joyga sig'adi (`visualViewport`), yopilganda va forma yuborilganda fokus olinadi, aks holda iPhone klaviatura paneli o'yin ustida qoladi.
 - iPhone brauzerida to'liq ekran yo'q: o'yin "Bosh ekranga qo'shish" orqali to'liq ekranda ochiladi.
 - Pozitsiya standart 5 Hz: bepul tarifda butun loyihaga sekundiga 100 xabar.

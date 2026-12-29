@@ -1,7 +1,7 @@
 import type { ComponentType, RefObject } from 'react'
 import type { uz } from '../texts/uz'
 
-export const ANIMATION_NAMES = ['idle', 'walk', 'run', 'jump', 'sit', 'hug', 'wave'] as const
+export const ANIMATION_NAMES = ['idle', 'walk', 'run', 'jump', 'sit', 'lie', 'hug', 'wave'] as const
 export type AnimationName = (typeof ANIMATION_NAMES)[number]
 
 /** Model shu holatdan idle/walk/run ni tezlikka qarab o'zi aralashtiradi. */

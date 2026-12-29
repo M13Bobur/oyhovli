@@ -6,7 +6,7 @@ import type { AnimationName, AnimationState } from '../characters/types'
 import { MOVE } from '../config/game'
 import { horizontalSpeed, isGrounded, stepMotion } from '../game/movement'
 import { fadeFor } from '../game/orbit'
-import { glideTo, nearestSeat } from '../game/seat'
+import { glideTo, nearestSeat, seatPlace } from '../game/seat'
 import { playerSnapshots } from '../game/snapshot'
 import { readMove, takePress } from '../input/input'
 import { runGardenAction } from '../stores/garden'
@@ -48,9 +48,10 @@ export function LocalPlayer() {
     if (hug.phase === 'hugging' && posture.current.kind === 'free') posture.current = { kind: 'hug' }
 
     const now = posture.current
+    let lying = false
     if (now.kind === 'free') {
       if (act && isGrounded(motion) && !runGardenAction()) {
-        posture.current = { kind: 'sit', seat: nearestSeat(motion, SEATS, partnerPose.sitting ? partnerPose : null) }
+        posture.current = { kind: 'sit', seat: nearestSeat(motion, SEATS, partnerPose.sitter) }
         setSitting(true)
       } else {
         stepMotion(motion, input, orbit.yaw, dt, OBSTACLES, jump, partnerPose.solid && Math.abs(partnerPose.y - motion.y) < MOVE.height ? partnerPose : null)
@@ -60,7 +61,9 @@ export function LocalPlayer() {
         posture.current = now.seat ? { kind: 'rise', seat: now.seat } : { kind: 'free' }
         setSitting(false)
       } else if (now.seat) {
-        glideTo(motion, now.seat.x, now.seat.y, now.seat.z, now.seat.heading, dt)
+        const place = seatPlace(now.seat, SEATS, partnerPose.sitter)
+        lying = place.lying
+        glideTo(motion, place.x, place.y, place.z, place.heading, dt)
       } else {
         stepMotion(motion, STILL, orbit.yaw, dt, OBSTACLES)
       }
@@ -74,7 +77,7 @@ export function LocalPlayer() {
 
     const speed = horizontalSpeed(motion)
     let name: AnimationName = 'idle'
-    if (posture.current.kind === 'sit') name = 'sit'
+    if (posture.current.kind === 'sit') name = lying ? 'lie' : 'sit'
     else if (posture.current.kind === 'hug') name = 'hug'
     else if (posture.current.kind === 'free' && !isGrounded(motion)) name = 'jump'
     else if (speed > RUN_FROM) name = 'run'
