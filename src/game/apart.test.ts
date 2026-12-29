@@ -85,7 +85,7 @@ describe('personajlar bir-birining ichidan o\'tmaydi', () => {
 
   it('band o\'rindiqqa o\'tirmaydi, yonidagisi bo\'sh qoladi', () => {
     for (const seat of SEATS) {
-      const m = at(seat.exitX, seat.exitZ)
+      const m = { ...at(seat.exitX, seat.exitZ), y: seat.floor }
       expect(nearestSeat(m, SEATS)).toBe(seat)
       expect(nearestSeat(m, SEATS, seat)).not.toBe(seat)
     }

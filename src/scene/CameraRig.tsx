@@ -7,7 +7,7 @@ import { stepOrbit } from '../game/orbit'
 import { takeLook } from '../input/input'
 import { motion, orbit } from '../stores/player'
 import { useSettings } from '../stores/settings'
-import { CAMERA_BLOCKERS, isIndoors } from '../world/layout'
+import { CAMERA_BLOCKERS, focusCeiling, isIndoors } from '../world/layout'
 
 /** LocalPlayer'dan keyin turishi kerak: avval personaj, keyin kamera hisoblanadi. */
 export function CameraRig() {
@@ -23,10 +23,12 @@ export function CameraRig() {
   }, [camera, portrait])
 
   useFrame((_, delta) => {
+    const indoors = isIndoors(motion.x, motion.z, motion.y)
     const subject = {
       ...motion,
       speed: horizontalSpeed(motion),
-      indoors: isIndoors(motion.x, motion.z),
+      indoors,
+      ceiling: indoors ? focusCeiling(motion.x) : undefined,
     }
     const p = stepOrbit(
       orbit,

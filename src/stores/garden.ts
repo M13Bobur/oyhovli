@@ -3,7 +3,7 @@ import { flowerState, type Flower } from '../game/growth'
 import { nearestPlot } from '../game/plot'
 import * as api from '../net/api'
 import { coalesce } from '../net/coalesce'
-import type { FlowerId } from '../world/flowers'
+import type { SpeciesId } from '../world/species'
 import { motion, usePlayer } from './player'
 
 const TICK_MS = 20_000
@@ -15,7 +15,7 @@ interface GardenState {
   now: number
   /** Yonida turgan gul joyi. */
   target: number | null
-  /** Gul turi tanlanayotgan joy. */
+  /** O'simlik turi tanlanayotgan joy. */
   picking: number | null
   busy: boolean
   error: api.ErrorKey | null
@@ -83,7 +83,7 @@ export function runGardenAction(): boolean {
 
 export const closePicker = (): void => setState({ picking: null })
 
-export function plant(species: FlowerId): void {
+export function plant(species: SpeciesId): void {
   const { picking } = getState()
   if (picking === null) return
   setState({ picking: null })

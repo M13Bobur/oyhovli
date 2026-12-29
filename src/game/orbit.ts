@@ -29,6 +29,8 @@ interface Subject {
   heading: number
   speed: number
   indoors: boolean
+  /** Qarash nuqtasining eng katta balandligi, qiya tom tagida. */
+  ceiling?: number
 }
 
 export function createOrbit(start: { x: number; z: number; heading: number }): Orbit {
@@ -71,7 +73,7 @@ export function stepOrbit(
   }
 
   // Qarash nuqtasi biroz ortda qoladi, lekin devorning narigi tomonida qolib ketmaydi.
-  const anchor = { x: subject.x, y: subject.y + CAMERA.focusHeight, z: subject.z }
+  const anchor = { x: subject.x, y: Math.min(subject.y + CAMERA.focusHeight, subject.ceiling ?? Infinity), z: subject.z }
   const follow = CAMERA.followSharpness * dt
   const lag = {
     x: smooth(o.focus.x, anchor.x, follow) - anchor.x,

@@ -6,6 +6,7 @@ import type { AnimationState } from '../characters/types'
 import { partnerPose, partnerTrack, updateNearness, usePartner } from '../stores/partner'
 import { motion } from '../stores/player'
 import { useSession } from '../stores/session'
+import { floorAt } from '../world/layout'
 import { Avatar, placeAvatar } from './Avatar'
 
 export function PartnerPlayer() {
@@ -20,13 +21,14 @@ export function PartnerPlayer() {
     if (group.current) group.current.visible = pose !== null
     partnerPose.visible = pose !== null
     partnerPose.sitting = pose?.name === 'sit'
-    partnerPose.solid = pose !== null && pose.name !== 'hug' && !(pose.name === 'sit' && pose.y > 0.2)
+    partnerPose.solid = pose !== null && pose.name !== 'hug' && !(pose.name === 'sit' && pose.y - floorAt(pose.x, pose.z, pose.y) > 0.2)
     if (!pose) return updateNearness(Infinity, false)
     partnerPose.x = pose.x
+    partnerPose.y = pose.y
     partnerPose.z = pose.z
     animation.current = pose
     placeAvatar({ group, body, shadow }, pose)
-    updateNearness(Math.hypot(pose.x - motion.x, pose.z - motion.z), pose.name !== 'sit' && pose.name !== 'jump')
+    updateNearness(Math.hypot(pose.x - motion.x, pose.y - motion.y, pose.z - motion.z), pose.name !== 'sit' && pose.name !== 'jump')
   })
 
   return <Avatar characterId={characterId} animation={animation} group={group} body={body} shadow={shadow} />

@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import { MeshBasicMaterial, RingGeometry, type BufferGeometry, type Matrix4 } from 'three'
 import { flowerState } from '../game/growth'
 import { updateTarget, useGarden } from '../stores/garden'
-import { flowerGeometry } from './flowers'
+import { speciesGeometry } from './species'
 import { matrix, mergeParts, vertexColorMaterial } from './geometry'
 import { Instances } from './Instances'
 import { PLOTS, SOIL_Y } from './layout'
@@ -35,7 +35,7 @@ export function Garden() {
       const soil = !state ? 'empty' : state.dry ? 'dry' : 'wet'
       add(soil, SOIL[soil], matrix([plot.x, PATCH_Y, plot.z]))
       if (!flower || !state) return
-      const { key, geometry } = flowerGeometry(flower.species, state.stage)
+      const { key, geometry } = speciesGeometry(flower.species, state.stage)
       add(key, geometry, matrix([plot.x, PATCH_Y, plot.z], [0, i * 1.9, 0], [FLOWER_SCALE, FLOWER_SCALE, FLOWER_SCALE]))
     })
     return [...byKey]

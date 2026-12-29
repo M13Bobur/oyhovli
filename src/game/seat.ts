@@ -14,6 +14,7 @@ export function nearestSeat(
   let best: Seat | null = null
   let bestDistance = REACH
   for (const seat of seats) {
+    if (Math.abs(seat.floor - m.y) > 1) continue
     if (sitter && Math.hypot(seat.x - sitter.x, seat.z - sitter.z) < 0.4) continue
     const distance = Math.hypot(seat.x - m.x, seat.z - m.z)
     if (distance < bestDistance) {

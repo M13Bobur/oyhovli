@@ -1,6 +1,6 @@
 import { PLOTS } from '../world/layout'
 
-const REACH = 1.35
+const REACH = 1.55
 
 /** Qo'l yetadigan eng yaqin gul joyining raqami. */
 export function nearestPlot(x: number, z: number): number | null {

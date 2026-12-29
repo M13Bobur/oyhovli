@@ -11,6 +11,7 @@ Foydalanuvchi bilan o'zbek tilida (lotin) gaplash. To'liq reja va baza sxemasi: 
 - 4-bosqich: kod tayyor, sinov serverida ikki oynada tekshirildi (2026-12-29). Haqiqiy Supabase'da `0003_gul_va_xat.sql` ishga tushirilishi va tekshirilishi kerak.
 - 5-bosqich: kod tayyor (2026-12-29). Edge'da o'rnatish talablari va oflayn ochilish tekshirildi. Qolgani: foydalanuvchi joylashi (`docs/JOYLASH.md`), haqiqiy telefonda o'rnatish.
 - Rejadagi bosqichlar tugadi. Yangi funksiya faqat foydalanuvchi so'rasa. Joylash keyinga surilgan.
+- Uy ichi, ikkinchi qavat, sabzavotlar va rasmli tanlash qo'shildi (2026-12-29), sinov serverida ikki oynada tekshirildi. Telefonda tekshirilishi kerak.
 - Hovli va uy foydalanuvchi bergan ikki rasm bo'yicha qayta ishlandi (2026-12-29): joylashuv shu rasmlardagidek saqlanadi. Foydalanuvchi telefonida silliq ishladi (2026-12-29, aniq FPS raqami aytilmagan).
 
 ## Buyruqlar
@@ -42,7 +43,9 @@ Foydalanuvchi bilan o'zbek tilida (lotin) gaplash. To'liq reja va baza sxemasi: 
 - Boshqaruv: chapda suzuvchi joystik (10% o'lik zona, oz surilsa yurish, ko'p surilsa yugurish), o'ng yarmida kamera, pastda o'ngda sakrash va harakat tugmasi. Kompyuterda WASD, Shift, Space, E, sichqonchani bosib sudrash, g'ildirak. Bosib yurish va yo'l topish yo'q.
 - Kirish `src/input/input.ts` da jamlanadi; blur, pagehide va pointercancel hammasini nolga qaytaradi.
 - Kamera (`src/game/orbit.ts`): personaj orqasida, to'siqda darhol yaqinlashadi, xonada qisqaroq, yugurganda sekin orqaga o'tadi, juda yaqinda personaj xiralashadi.
-- To'qnashuv (`src/game/collision.ts`): doira va to'g'ri to'rtburchaklar, sirg'anish bilan. To'siqlar istalgan balandlikda to'sadi, ustiga chiqib bo'lmaydi. Kamera uchun alohida `CAMERA_BLOCKERS` (tom, shift, daraxt shoxlari). Yangi narsa qo'shilsa, `src/world/layout.ts` ga yoziladi va testlar kamera ichiga kirmasligini tekshiradi.
+- To'qnashuv (`src/game/collision.ts`): doira va to'g'ri to'rtburchaklar, sirg'anish bilan. To'siq ustiga chiqib bo'lmaydi, `base` va `over` uning qaysi balandlikda to'sishini bildiradi. Kamera uchun alohida `CAMERA_BLOCKERS` (tom, shift, daraxt shoxlari). Yangi narsa qo'shilsa, `src/world/layout.ts` ga yoziladi va testlar kamera ichiga kirmasligini tekshiradi.
+- Uy ikki qavatli: ikkinchi qavat poli `UPPER` (3.1 m), oyoq ostidagi pol `floorAt(x, z, y)`, zina fizikada silliq qiyalik. Joylashuv `LOFT`, `STAIRS`, `LOFT_FURNITURE`, `LOFT_WALLS` da (`src/world/layout.ts`). O'rindiqda `floor` bor; to'qnashuv, quchoqlash va o'tirish faqat bir qavatda ishlaydi. Yangi mebel qo'shilsa, testlar ikkala qavatda ham yo'l ochiqligini tekshiradi.
+- Uy ichi uslubi: iliq yog'och devor (`indoorWoodMaterial`), to'q to'sinlar, moviy-yashil, qizil va xantal rang matolar.
 - Sherik ham to'siq (`keepApart`, `BODY` sozlamasi): markazlar 0.66 m dan yaqinlashmaydi, kechikish tufayli ustma-ust tushsa ikkala telefon o'zini yumshoq chekintiradi, tik turgan odam turtilsa sekin yo'l beradi. Quchoqda va sherik o'rindiqda o'tirganda o'chadi. Band o'rindiqqa o'tirib bo'lmaydi.
 - Harakat FPS'ga bog'liq emas: aniq integrallash, 1/60 s dan katta qadam bo'linadi.
 - Animatsiya: model `AnimationState` (nom, tezlik, vy) oladi, idle/walk/run ni o'zi aralashtiradi. Qadam uzunligi `src/game/gait.ts` da, tovon sirpanmaydi. GLB'da ham shu shartnoma ishlatiladi.
@@ -52,11 +55,11 @@ Foydalanuvchi bilan o'zbek tilida (lotin) gaplash. To'liq reja va baza sxemasi: 
 - Gorizontal ekran asosiy, vertikal ham ishlaydi. To'liq ekran tugmasi brauzer qo'llamasa ko'rinmaydi.
 - Ekranlar `src/stores/session.ts` dagi `stage` bo'yicha almashadi (`src/App.tsx`). Juftlashguncha faqat taklif ekrani ko'rinadi. three.js faqat profil va o'yin ekranida yuklanadi: `App`, `session`, `net` dan `characters/` yoki `scene/` import qilinmaydi.
 - PWA: `vite.config.ts` da vite-plugin-pwa. Faqat o'yin fayllari keshlanadi, Supabase javoblari emas. Yangi versiya ilova yopilib ochilganda almashadi, o'yin o'rtasida yangilanmaydi. Ikonka manbasi `public/icon.svg`, PNG'lar undan chizilgan.
-- Sahna: ~73 chizish buyrug'i, ~130 ming uchburchak (chegara: 80 va 180 ming). FPS 40 dan tushsa avval DPR 1, keyin o't, buta va o'rmon daraxtlarining yarmi (`lite`).
+- Sahna: ~77 chizish buyrug'i, ~130 ming uchburchak (chegara: 80 va 180 ming). FPS 40 dan tushsa avval DPR 1, keyin o't, buta va o'rmon daraxtlarining yarmi (`lite`).
 - Teksturalar (`src/world/textures.ts`) telefonda canvas'da chiziladi, rasm yuklanmaydi. Umumiy materiallar `src/world/materials.ts` da, o'simliklar `src/world/plants.ts` da.
 - Quyosh soyasi: `bakeGroundShade` sahna ochilganda `castShadow` belgili narsalarni yerga bir marta chizadi, real vaqtli soya emas. Yangi katta narsaga `castShadow` qo'yiladi; ustiga soya tushadigan yer materiali `onGround` orqali. Yo'nalish `src/world/sun.ts` da.
 - Qo'shni uylar uyning o'z geometriyasi, faqat nusxasi. Oyna tashqaridan to'q, ichkaridan shaffof.
-- 12 ta gul joyi uchta baland egatning old qatorida (egat boshiga 4 ta), raqamlari o'zgarmagan: baza o'zgarishsiz.
+- 12 ta ekish joyi uchta baland egatda (egat boshiga 4 ta, o'rtada), raqamlari o'zgarmagan: baza o'zgarishsiz. Egatlarda faqat o'yinchilar ekkan narsa turadi, tayyor ekin qo'yilmaydi.
 - Joylash: Cloudflare Pages, `dist` qo'lda yuklanadi, sarlavhalar `public/_headers` da.
 - FPS faqat manzilga `?fps` qo'shilganda ko'rinadi.
 - Baza: `supabase/migrations`. Har jadvalda RLS va aniq `grant`; standart ruxsatlarga tayanilmaydi. Yozish `security definer` funksiyalar orqali, faqat profil yaratish to'g'ridan-to'g'ri. Qo'llangan migratsiya o'zgartirilmaydi, yangi fayl qo'shiladi.
@@ -69,7 +72,7 @@ Foydalanuvchi bilan o'zbek tilida (lotin) gaplash. To'liq reja va baza sxemasi: 
 - Supabase xatolari `src/net/api.ts` da `uz.errors` kalitiga aylantiriladi, `error.code` bo'yicha.
 - Juftlik `accept_invite` ichida yaratiladi; 2 kishi chegarasi baza cheklovi bilan ta'minlanadi.
 - Gul o'sishi vaqt belgilaridan hisoblanadi (`src/game/growth.ts` va `water_flower`), cron yo'q. Suvi 20 soatdan kam qolsa sug'orish taklif qilinadi.
-- Gul turlari faqat `src/world/flowers.ts` da, joylari `PLOTS` (`src/world/layout.ts`). Ekish va sug'orish harakat tugmasida: gulzor yonida o'tirish o'rniga shu chiqadi.
+- Ekin turlari (gul va sabzavot) faqat `src/world/species.ts` da, tanlash oynasidagi rasmlar shu modellardan bir marta chiziladi (`src/world/thumbnails.ts`), joylari `PLOTS` (`src/world/layout.ts`). Ekish va sug'orish harakat tugmasida: gulzor yonida o'tirish o'rniga shu chiqadi.
 - Baza `garden_changed` va `letters_changed` signalini ma'lumotsiz yuboradi; telefon ro'yxatni qayta o'qiydi, qayta ulanganda ham.
 - Xat: 1–1000 belgi, kuniga 100 tagacha. O'chirish va tahrirlash yo'q. Oynada ko'ringan xat o'qilgan hisoblanadi.
 - Modal oynalar `src/ui/Dialog.tsx` orqali.

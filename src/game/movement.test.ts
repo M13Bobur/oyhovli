@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { CHARACTER_SCALE, MOVE } from '../config/game'
-import { BORDERS, FURNITURE, HOUSE, OBSTACLES, SEATS, SPAWN, TREES, YARD, YARD_ITEMS, type Rect } from '../world/layout'
+import {
+  BORDERS, floorAt, FURNITURE, HOUSE, LOFT, LOFT_FURNITURE, OBSTACLES, SEATS, SPAWN, STAIRS, TREES, UPPER, YARD, YARD_ITEMS, type Rect,
+} from '../world/layout'
+import { inWay, type Obstacle } from './collision'
 import { turnTowards } from './angles'
 import { LEG, phaseStep, swingAngle } from './gait'
 import { glideTo, nearestSeat } from './seat'
@@ -11,7 +14,7 @@ const at = (x: number, z: number): Motion => ({ x, y: 0, z, vx: 0, vy: 0, vz: 0,
 const forward = { x: 0, y: 1 }
 const still = { x: 0, y: 0 }
 
-function run(m: Motion, input: { x: number; y: number }, yaw: number, seconds: number, fps: number, colliders: readonly Rect[]) {
+function run(m: Motion, input: { x: number; y: number }, yaw: number, seconds: number, fps: number, colliders: readonly Obstacle[]) {
   for (let i = 0; i < Math.round(seconds * fps); i++) stepMotion(m, input, yaw, 1 / fps, colliders)
   return m
 }
@@ -95,8 +98,9 @@ describe('sakrash', () => {
 describe('o\'rindiqlar', () => {
   it('har biriga yetib o\'tirib, bo\'sh joyga turish mumkin', () => {
     for (const seat of SEATS) {
-      const m = at(seat.exitX, seat.exitZ)
-      for (const o of OBSTACLES) expect(gap(m, o)).toBeGreaterThanOrEqual(MOVE.radius - 1e-9)
+      const m = { ...at(seat.exitX, seat.exitZ), y: seat.floor }
+      expect(floorAt(m.x, m.z, m.y)).toBe(seat.floor)
+      for (const o of OBSTACLES) if (inWay(o, m.y)) expect(gap(m, o)).toBeGreaterThanOrEqual(MOVE.radius - 1e-9)
       expect(nearestSeat(m, SEATS)).toBe(seat)
       let frames = 0
       while (!glideTo(m, seat.x, seat.y, seat.z, seat.heading, 1 / 30)) expect(frames++).toBeLessThan(30)
@@ -152,30 +156,79 @@ describe("to'qnashuv", () => {
       for (let i = 0; i < 400; i++) {
         const angle = random() * Math.PI * 2
         run(m, { x: Math.cos(angle), y: Math.sin(angle) }, 0, 0.5, fps, OBSTACLES)
-        for (const o of OBSTACLES) expect(gap(m, o)).toBeGreaterThan(MOVE.radius - 0.02)
+        for (const o of OBSTACLES) if (inWay(o, m.y)) expect(gap(m, o)).toBeGreaterThan(MOVE.radius - 0.02)
         expect(m.x > YARD.minX && m.x < YARD.maxX && m.z > YARD.minZ && m.z < YARD.maxZ).toBe(true)
       }
     }
   })
 
   it('har bir narsaning yoniga borish mumkin', () => {
-    // Ochiq joylar bo'ylab to'lqin: 0.1 m katakda doira sig'adigan nuqtalar.
-    const free = (x: number, z: number) => OBSTACLES.every((o) => gap(at(x, z), o) >= MOVE.radius)
-    const key = (i: number, j: number) => `${i},${j}`
-    const start: [number, number] = [Math.round(SPAWN.x * 10), Math.round(SPAWN.z * 10)]
-    const seen = new Set([key(...start)])
+    // Ochiq joylar bo'ylab to'lqin: 0.1 m katakda doira sig'adigan nuqtalar, zina orqali ikkinchi qavatgacha.
+    const free = (x: number, z: number, y: number) => OBSTACLES.every((o) => !inWay(o, y) || gap(at(x, z), o) >= MOVE.radius)
+    type Node = [number, number, number]
+    const key = ([i, j, y]: Node) => `${i},${j},${Math.round(y)}`
+    const start: Node = [Math.round(SPAWN.x * 10), Math.round(SPAWN.z * 10), 0]
+    const seen = new Set([key(start)])
     const queue = [start]
     for (let q = 0; q < queue.length; q++) {
-      const [i, j] = queue[q]!
+      const [i, j, y] = queue[q]!
       for (const [a, b] of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]] as [number, number][]) {
-        if (Math.abs(a) > YARD.maxX * 10 || b < YARD.minZ * 10 || b > YARD.maxZ * 10 || seen.has(key(a, b)) || !free(a / 10, b / 10)) continue
-        seen.add(key(a, b))
-        queue.push([a, b])
+        const next: Node = [a, b, floorAt(a / 10, b / 10, y)]
+        if (Math.abs(a) > YARD.maxX * 10 || b < YARD.minZ * 10 || b > YARD.maxZ * 10 || seen.has(key(next)) || !free(a / 10, b / 10, next[2])) continue
+        // Ikkinchi qavatdan pastga yiqilib tushadigan joy bo'lmasin.
+        expect(Math.abs(next[2] - y)).toBeLessThan(0.3)
+        seen.add(key(next))
+        queue.push(next)
       }
     }
-    for (const o of [...Object.values(FURNITURE), ...Object.values(YARD_ITEMS), ...Object.values(BORDERS), ...TREES.map((t) => ({ ...t, w: 0.6, d: 0.6 }))]) {
-      expect(queue.some(([i, j]) => gap(at(i / 10, j / 10), o) < 0.5)).toBe(true)
+    const things = [
+      ...Object.values(FURNITURE), ...Object.values(YARD_ITEMS), ...Object.values(BORDERS),
+      ...TREES.map((t) => ({ ...t, w: 0.6, d: 0.6 })), ...Object.values(LOFT_FURNITURE),
+    ]
+    for (const o of things) {
+      const level = 'base' in o ? UPPER : 0
+      if (!queue.some(([i, j, y]) => y === level && gap(at(i / 10, j / 10), o) < 0.5)) expect.fail(`yetib bo'lmaydi: ${JSON.stringify(o)}`)
     }
+  })
+})
+
+describe('ikkinchi qavat', () => {
+  const middle = (STAIRS.z0 + STAIRS.z1) / 2
+
+  it('zinadan yugurib chiqadi va qaytib tushadi, yo\'lda havoda qolmaydi', () => {
+    for (const fps of [15, 30, 60]) {
+      const m = at(STAIRS.x0 - 0.4, middle)
+      const climb = (x: number, frames: number) => {
+        for (let i = 0; i < frames; i++) {
+          stepMotion(m, { x, y: 0 }, 0, 1 / fps, OBSTACLES)
+          expect(isGrounded(m)).toBe(true)
+        }
+      }
+      climb(1, fps * 1.4)
+      expect(m.y).toBe(UPPER)
+      expect(m.x).toBeGreaterThan(LOFT.edgeX)
+      climb(-1, fps * 1.6)
+      expect(m.y).toBe(0)
+      expect(m.x).toBeLessThan(STAIRS.x0)
+    }
+  })
+
+  it('panjaradan sakrab ham oshib bo\'lmaydi, tushsa yana o\'z qavatiga tushadi', () => {
+    const m = { ...at(-1, LOFT.edgeZ + 0.6), y: UPPER }
+    for (let i = 0; i < 200; i++) stepMotion(m, forward, 0, 1 / 60, OBSTACLES, i % 50 === 0)
+    expect(m.y).toBeGreaterThanOrEqual(UPPER)
+    run(m, still, 0, 1, 60, OBSTACLES)
+    expect(m.y).toBe(UPPER)
+    expect(m.z).toBeGreaterThan(LOFT.edgeZ)
+  })
+
+  it('pastdagi narsalar yuqoridagini to\'smaydi va aksincha', () => {
+    const below = run(at(0, -1), { x: 0, y: 1 }, 0, 0.8, 60, OBSTACLES)
+    expect(below).toMatchObject({ y: 0 })
+    expect(below.z).toBeLessThan(-2)
+    // Ayvon devori (z = 0) ustidan yotoqqa o'tadi.
+    const above = run({ ...at(1.9, -0.9), y: UPPER }, { x: 0, y: -1 }, 0, 0.6, 60, OBSTACLES)
+    expect(above.z).toBeGreaterThan(0.4)
   })
 })
 

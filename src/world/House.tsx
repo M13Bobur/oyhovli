@@ -1,16 +1,16 @@
 import { BufferGeometry, DoubleSide, Float32BufferAttribute, MeshBasicMaterial, MeshLambertMaterial, PlaneGeometry, type Matrix4 } from 'three'
 import {
-  CHIMNEY, DOOR, HOUSE, PORCH, ROOF, WALL_HEIGHT as H, WALL_THICKNESS as T, WINDOWS, type WindowSpec,
+  ATTIC, CHIMNEY, DOOR, HOUSE, innerRoof, PORCH, ROOF, WALL_HEIGHT as H, WALL_THICKNESS as T, WINDOWS, type WindowSpec,
 } from './layout'
 import {
-  bakedMaterial, boxUv, indoorShade, matrix, mergeParts, uprightUv, vertexColorMaterial, wallShade, type Part, type Shade, type UvMap,
+  boxUv, indoorShade, matrix, mergeParts, uprightUv, vertexColorMaterial, wallShade, type Part, type Shade, type UvMap,
 } from './geometry'
 import { Instances } from './Instances'
-import { deckMaterial, shingleMaterial, woodMaterial } from './materials'
+import { deckMaterial, indoorWoodMaterial, shingleMaterial, woodMaterial } from './materials'
 import { SUN } from './sun'
 
 const C = {
-  inside: '#fdeadb', trimInside: '#fffaf0', outside: '#ffa75c', trim: '#b9622f', dark: '#8a431f', deck: '#dba266',
+  inside: '#ffd096', trimInside: '#a8683c', outside: '#ffa75c', trim: '#b9622f', dark: '#8a431f', deck: '#dba266',
   roof: '#5c5c66', stone: '#b9ac99', door: '#8d4d28', doorDark: '#743c1e', brick: '#d3bba0', yellow: '#f8d98a',
 }
 
@@ -134,7 +134,6 @@ const gableHalf = ((ROOF.ridge - H) / rise) * ROOF.halfWidth - 0.03
 
 /** Ayvon ichi soyada: old devor pastroq yorug'likda. */
 const outsideShade: Shade = (y, nx, ny, nz) => wallShade(y, nx, ny, nz) * (nz < -0.5 ? 0.85 : 1)
-const ATTIC = { bottom: 4.15, top: 5.75, width: 1.5 }
 const atticY = (ATTIC.bottom + ATTIC.top) / 2
 
 const outside = mergeParts([
@@ -150,11 +149,11 @@ const outside = mergeParts([
   ...[ROOF.front - 0.03, ROOF.back + 0.03].flatMap((z) => [-1, 1].map((s) => onSlope(s, z, 0.1, 0.26, -0.12, C.trim))),
   ...[-1, 1].map((s) => onSlope(s, roofZ, roofDepth - 0.1, 0.04, -0.03, C.dark)),
   ...SIDES.flatMap((side) => openings(side).flatMap((o) => frame(side, o))),
-  // Cherdak derazasi
-  ...[-1, 1].flatMap((s): Part[] => [
-    { shape: 'block', size: [0.13, ATTIC.top - ATTIC.bottom + 0.13, 0.12], at: [s * ATTIC.width / 2, atticY, gableFront + 0.03], color: C.trim },
-    { shape: 'block', size: [ATTIC.width + 0.13, 0.13, 0.12], at: [0, atticY + s * (ATTIC.top - ATTIC.bottom) / 2, gableFront + 0.03], color: C.trim },
-  ]),
+  // Cherdak derazalari: old va orqa peshtoqda
+  ...[gableFront + 0.03, gableBack - 0.03].flatMap((z) => [-1, 1].flatMap((s): Part[] => [
+    { shape: 'block', size: [0.13, ATTIC.top - ATTIC.bottom + 0.13, 0.12], at: [s * ATTIC.width / 2, atticY, z], color: C.trim },
+    { shape: 'block', size: [ATTIC.width + 0.13, 0.13, 0.12], at: [0, atticY + s * (ATTIC.top - ATTIC.bottom) / 2, z], color: C.trim },
+  ])),
   { shape: 'block', size: [ATTIC.width + 0.5, 0.26, 0.34], at: [0, ATTIC.bottom - 0.12, gableFront + 0.17], color: C.trim },
   // Old derazalar tagidagi gul qutilari
   ...WINDOWS.filter((w) => w.side === 'front').map((w): Part => ({
@@ -189,11 +188,17 @@ const deck = mergeParts([
 
 const details = mergeParts([
   ...SIDES.flatMap((side) => skirting(side, 0.2, 0.08, T, T + 0.04, C.stone)),
-  { shape: 'block', size: [0.75, 4, 0.75], at: [CHIMNEY.x, CHIMNEY.top - 2, CHIMNEY.z], color: C.brick },
+  // Mo'ri tagi tom qiyaligi bo'yicha pog'onali: ikkinchi qavat shiftidan chiqib qolmaydi.
+  ...Array.from({ length: 5 }, (_, i): Part => {
+    const x = CHIMNEY.x - 0.375 + i * 0.15
+    const bottom = innerRoof(x) + 0.03
+    return { shape: 'block', size: [0.15, CHIMNEY.top - bottom, 0.75], at: [x + 0.075, (CHIMNEY.top + bottom) / 2, CHIMNEY.z], color: C.brick }
+  }),
   { shape: 'block', size: [0.88, 0.14, 0.88], at: [CHIMNEY.x, CHIMNEY.top, CHIMNEY.z], color: '#bda488' },
-  { shape: 'block', size: [ATTIC.width, ATTIC.top - ATTIC.bottom, 0.05], at: [0, atticY, gableFront + 0.02], color: '#6d9a9c' },
-  { shape: 'block', size: [0.07, ATTIC.top - ATTIC.bottom, 0.08], at: [0, atticY, gableFront + 0.03], color: '#fff6e6' },
-  { shape: 'block', size: [ATTIC.width, 0.07, 0.08], at: [0, atticY, gableFront + 0.03], color: '#fff6e6' },
+  ...[gableFront + 0.03, gableBack - 0.03].flatMap((z): Part[] => [
+    { shape: 'block', size: [0.07, ATTIC.top - ATTIC.bottom, 0.08], at: [0, atticY, z], color: '#fff6e6' },
+    { shape: 'block', size: [ATTIC.width, 0.07, 0.08], at: [0, atticY, z], color: '#fff6e6' },
+  ]),
   { shape: 'block', size: [1.1, 0.75, 0.04], at: [doorRight + 0.8, 1.6, -0.11], color: C.doorDark },
   { shape: 'block', size: [1.1, 0.75, 0.04], at: [doorRight + 0.8, 0.62, -0.11], color: C.doorDark },
   { shape: 'ball', size: [0.1, 0.1, 0.1], at: [doorRight + 1.42, 1.08, -0.14], color: C.yellow },
@@ -217,7 +222,7 @@ const darkPanes = mergeParts([
 const inside = mergeParts([
   ...SIDES.flatMap((side) => wallLayer(side, 'inside')),
   ...SIDES.flatMap((side) => skirting(side, 0.14, 0.05, -0.02, 0, C.trimInside)),
-], indoorShade)
+], (...at) => indoorShade(...at) * 1.16, boxUv(1.6))
 
 const glass = mergeParts(
   WINDOWS.map((w): Part => ({
@@ -235,6 +240,11 @@ const paneGeometry = new PlaneGeometry(1, 1)
 const paneMaterial = new MeshBasicMaterial({ color: '#2c5557', transparent: true, opacity: 0.62, depthWrite: false })
 const panes = WINDOWS.map((w) =>
   matrix(onWall(w.side, w.at, (w.bottom + w.top) / 2, T / 2 + 0.02), [0, TURN[w.side], 0], [w.width, w.top - w.bottom, 1]))
+
+/** Cherdak oynasi tashqaridan zich, ichkaridan ochiq ko'rinadi: peshtoqning orqa yuzasi ham chizilmaydi. */
+const atticMaterial = new MeshBasicMaterial({ color: '#6d9a9c' })
+const atticPanes = ALL.flatMap((home) => [[gableFront + 0.02, 0], [gableBack - 0.02, Math.PI]].map(([z, turn]) =>
+  home.clone().multiply(matrix([0, atticY, z!], [0, turn!, 0], [ATTIC.width, ATTIC.top - ATTIC.bottom, 1]))))
 
 /** Chap derazadan polga tushgan quyosh nuri (old tomonni ayvon to'sadi). */
 function sunPatches(): BufferGeometry {
@@ -262,9 +272,10 @@ export function House() {
       <Instances geometry={details} material={vertexColorMaterial} matrices={ALL} />
       <Instances geometry={darkPanes} material={vertexColorMaterial} matrices={NEIGHBOURS} />
       <mesh geometry={deck} material={deckMaterial} />
-      <mesh geometry={inside} material={bakedMaterial} />
+      <mesh geometry={inside} material={indoorWoodMaterial} />
       <mesh geometry={patches} material={patchMaterial} renderOrder={1} />
       <Instances geometry={paneGeometry} material={paneMaterial} matrices={panes} renderOrder={5} />
+      <Instances geometry={paneGeometry} material={atticMaterial} matrices={atticPanes} />
       <mesh geometry={glass} material={glassMaterial} renderOrder={6} />
     </>
   )

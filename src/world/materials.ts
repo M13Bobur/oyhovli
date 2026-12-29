@@ -73,6 +73,8 @@ export const bladeMaterial = onGround(new MeshLambertMaterial({ vertexColors: tr
 export const deckMaterial = onGround(new MeshLambertMaterial({ map: woodTexture, vertexColors: true }))
 
 export const woodMaterial = new MeshLambertMaterial({ map: woodTexture, vertexColors: true })
+/** Uy ichidagi yog'och: yorug'ligi `indoorShade` bilan singdirilgan. */
+export const indoorWoodMaterial = new MeshBasicMaterial({ map: woodTexture, vertexColors: true })
 export const shingleMaterial = new MeshLambertMaterial({ map: shingleTexture, vertexColors: true })
 export const foliageMaterial = new MeshLambertMaterial({ map: foliageTexture })
 export const leafMaterial = cutout(new MeshLambertMaterial({ map: leafTexture, vertexColors: true }))

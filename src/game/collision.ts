@@ -1,4 +1,5 @@
-import type { Blocker, Rect } from '../world/layout'
+import { MOVE } from '../config/game'
+import type { Blocker, Collider, Rect } from '../world/layout'
 import { clamp } from './angles'
 
 export interface Vec3 {
@@ -9,20 +10,30 @@ export interface Vec3 {
 
 interface Body {
   x: number
+  y?: number
   z: number
   vx: number
   vz: number
 }
+
+/** To'siq; balandligi berilmasa hamma joyda to'sadi. */
+export type Obstacle = Rect & Partial<Pick<Collider, 'base' | 'over'>>
+
+/** `y` balandlikda turgan odamga shu to'siq tegadimi. */
+export const inWay = (c: Obstacle, y: number): boolean =>
+  y < (c.over ?? Infinity) && y + MOVE.height > (c.base ?? 0)
 
 /**
  * Tik kapsulani (yuqoridan qaraganda doira) to'siqlardan itarib chiqaradi.
  * Jism sig'maydigan tor oraliqda qolsa `false` qaytaradi.
  * Tezlikning faqat to'siqqa yo'nalgan qismi yo'qoladi, shuning uchun jism devor bo'ylab sirg'anadi.
  */
-export function pushOut(body: Body, radius: number, colliders: readonly Rect[]): boolean {
+export function pushOut(body: Body, radius: number, colliders: readonly Obstacle[]): boolean {
+  const y = body.y ?? 0
   for (let pass = 0; pass < 4; pass++) {
     let moved = false
     for (const c of colliders) {
+      if (!inWay(c, y)) continue
       const left = c.x - c.w / 2
       const right = c.x + c.w / 2
       const back = c.z - c.d / 2

@@ -13,7 +13,7 @@ import { runGardenAction } from '../stores/garden'
 import { cancelHug, partnerPose, usePartner } from '../stores/partner'
 import { motion, orbit, usePlayer } from '../stores/player'
 import { useSession } from '../stores/session'
-import { OBSTACLES, SEATS, type Seat } from '../world/layout'
+import { floorAt, OBSTACLES, SEATS, type Seat } from '../world/layout'
 import { Avatar, placeAvatar } from './Avatar'
 import { applyFade } from './fade'
 
@@ -53,7 +53,7 @@ export function LocalPlayer() {
         posture.current = { kind: 'sit', seat: nearestSeat(motion, SEATS, partnerPose.sitting ? partnerPose : null) }
         setSitting(true)
       } else {
-        stepMotion(motion, input, orbit.yaw, dt, OBSTACLES, jump, partnerPose.solid ? partnerPose : null)
+        stepMotion(motion, input, orbit.yaw, dt, OBSTACLES, jump, partnerPose.solid && Math.abs(partnerPose.y - motion.y) < MOVE.height ? partnerPose : null)
       }
     } else if (now.kind === 'sit') {
       if (pushed || jump || act) {
@@ -67,8 +67,8 @@ export function LocalPlayer() {
     } else if (now.kind === 'hug') {
       if (hug.phase !== 'hugging') posture.current = { kind: 'free' }
       else if (pushed || jump || act) cancelHug()
-      else glideTo(motion, hug.spot.x, 0, hug.spot.z, hug.spot.heading, dt)
-    } else if (glideTo(motion, now.seat.exitX, 0, now.seat.exitZ, motion.heading, dt)) {
+      else glideTo(motion, hug.spot.x, floorAt(hug.spot.x, hug.spot.z, motion.y), hug.spot.z, hug.spot.heading, dt)
+    } else if (glideTo(motion, now.seat.exitX, now.seat.floor, now.seat.exitZ, motion.heading, dt)) {
       posture.current = { kind: 'free' }
     }
 

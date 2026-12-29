@@ -168,28 +168,3 @@ const boxOfFlowers = (x: number, y: number, z: number, width: number) => {
 boxOfFlowers(0, 4.24, 2.62, 1.9)
 for (const x of [-2.75, 2.75]) boxOfFlowers(x, 0.9, 0.34, 1.4)
 
-// Sabzavotlar egatlarning orqa qatorida: pomidor, salat, karam
-export const tomatoLeaves: Matrix4[] = []
-/** Salat va karam. */
-export const greens: Matrix4[] = []
-export const greenColors: string[] = []
-const tomatoParts: Part[] = []
-for (let i = 0; i < 7; i++) {
-  const x = Y.vegBack.x + (i - 3) * 0.52
-  const z = Y.vegBack.z - 0.32
-  for (const y of [0.35, 0.72]) tomatoLeaves.push(matrix([x, y, z], [0, i * 1.3 + y, 0], [0.62, 0.7, 0.5]))
-  tomatoParts.push({ shape: 'block', size: [0.03, 1.2, 0.03], at: [x, 0.8, z], color: '#b98a55' })
-  for (let n = 0; n < 5; n++) {
-    tomatoParts.push({
-      shape: 'blob', size: [0.1, 0.1, 0.1],
-      at: [x + Math.sin(n * 2.2 + i) * 0.2, 0.5 + n * 0.13, z + 0.2 + (n % 2) * 0.05], color: n === 3 ? '#f08a3a' : '#e23a22',
-    })
-  }
-}
-export const tomatoes = mergeParts(tomatoParts)
-for (let i = 0; i < 9; i++) {
-  greens.push(matrix([Y.vegMiddle.x + (i - 4) * 0.4, 0.27, Y.vegMiddle.z - 0.33], [0, i * 1.9, 0], [0.34, 0.36, 0.34]))
-  greenColors.push('#efffa0')
-  greens.push(matrix([Y.vegFront.x + (i - 4) * 0.4, 0.26, Y.vegFront.z - 0.33], [0, i * 2.3, 0], [0.38, 0.3, 0.38]))
-  greenColors.push(i % 3 === 1 ? '#d99ab4' : '#c9e8d0')
-}

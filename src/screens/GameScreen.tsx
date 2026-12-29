@@ -9,7 +9,7 @@ import { placeAtDoor } from '../stores/player'
 import { useSession } from '../stores/session'
 import { ActionButtons } from '../ui/ActionButtons'
 import { DayCount } from '../ui/DayCount'
-import { FlowerPicker } from '../ui/FlowerPicker'
+import { PlantPicker } from '../ui/PlantPicker'
 import { Fps, FPS_VISIBLE } from '../ui/Fps'
 import { GardenHint } from '../ui/GardenHint'
 import { HugPrompt } from '../ui/HugPrompt'
@@ -42,7 +42,7 @@ export function GameScreen() {
       <HugPrompt />
       <GardenHint />
       <ActionButtons />
-      <FlowerPicker />
+      <PlantPicker />
     </>
   )
 }

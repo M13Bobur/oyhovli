@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { HUG } from '../config/game'
+import { inWay } from '../game/collision'
 import { hugSpots, parseSpot, type Spot } from '../game/hug'
 import { createRemoteTrack, parseSample } from '../game/interpolation'
 import { isGrounded } from '../game/movement'
@@ -41,6 +42,7 @@ const { getState, setState } = usePartner
 export const partnerTrack = createRemoteTrack()
 export const partnerPose = {
   x: 0,
+  y: 0,
   z: 0,
   visible: false,
   /** Yo'lni to'sadi. O'rindiqda o'tirganda mebelning o'zi to'siq, quchoqda esa joy aniq belgilangan. */
@@ -67,7 +69,7 @@ export function askHug(): void {
 
 export function acceptHug(): void {
   if (getState().hug.phase === 'none' || getState().hug.phase === 'hugging') return
-  const spots = canHug() ? hugSpots(motion, partnerPose, OBSTACLES) : null
+  const spots = canHug() ? hugSpots(motion, partnerPose, OBSTACLES.filter((c) => inWay(c, motion.y))) : null
   if (!spots) return declineHug()
   room?.send('hug_accept', spots.b)
   setHug({ phase: 'hugging', spot: spots.a }, HUG.seconds * 1000)

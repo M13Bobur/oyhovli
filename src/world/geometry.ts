@@ -10,11 +10,13 @@ export type Vec3 = readonly [number, number, number]
 
 export interface Part {
   /** box — burchagi yumaloq, block — o'tkir (choklari ko'rinmaydi), blob — uzoq uchun yengil shar, gable — uchburchak tom. */
-  shape: 'box' | 'block' | 'ball' | 'blob' | 'tube' | 'cone' | 'disc' | 'gable'
+  shape: 'box' | 'block' | 'ball' | 'blob' | 'tube' | 'cone' | 'disc' | 'gable' | 'face'
   size: Vec3
   at: Vec3
   color: string
   rot?: Vec3
+  /** Faqat `face` uchun: qavariq ko'pburchak uchlari, old tomondan qaraganda soat miliga teskari. */
+  points?: readonly Vec3[]
   /** Berilsa, soyalash funksiyasi o'rniga shu yorqinlik ishlatiladi. */
   shade?: number
 }
@@ -48,7 +50,16 @@ function gable(width: number, height: number, depth: number): BufferGeometry {
   return geometry
 }
 
-function shapeOf({ shape, size }: Part): BufferGeometry {
+/** Bir tomonlama yuza: orqasidan qaraganda ko'rinmaydi. */
+function face(points: readonly Vec3[]): BufferGeometry {
+  const geometry = new BufferGeometry()
+  const at = points.slice(2).flatMap((p, i) => [...points[0]!, ...points[i + 1]!, ...p])
+  geometry.setAttribute('position', new Float32BufferAttribute(at, 3))
+  geometry.computeVertexNormals()
+  return geometry
+}
+
+function shapeOf({ shape, size, points = [] }: Part): BufferGeometry {
   switch (shape) {
     case 'box':
       return new RoundedBoxGeometry(...size, 1, Math.min(0.07, Math.min(...size) * 0.35))
@@ -66,8 +77,13 @@ function shapeOf({ shape, size }: Part): BufferGeometry {
       return new CircleGeometry(0.5, 40).rotateX(-Math.PI / 2).scale(...size)
     case 'gable':
       return gable(...size)
+    case 'face':
+      return face(points)
   }
 }
+
+export const facePart = (points: readonly Vec3[], color: string, shade?: number): Part =>
+  ({ shape: 'face', size: [1, 1, 1], at: [0, 0, 0], points, color, ...(shade === undefined ? {} : { shade }) })
 
 /** Tekstura koordinatasi: dunyodagi joy va yuza yo'nalishidan. */
 export type UvMap = (x: number, y: number, z: number, nx: number, ny: number, nz: number) => readonly [number, number]

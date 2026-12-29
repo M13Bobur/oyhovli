@@ -274,9 +274,16 @@ dialog.card::backdrop { background: rgb(60 45 38 / 0.5); }
   pointer-events: none;
 }
 
-.flower-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.flower-grid button { display: flex; align-items: center; gap: 10px; }
-.swatch { flex: none; width: 24px; height: 24px; border: 2px solid var(--ink); border-radius: 50%; }
+.plant-picker { display: grid; gap: 14px; }
+.plant-picker h3 { margin: 0 0 6px; font-size: 0.9rem; }
+.plant-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.plant-grid button { display: grid; justify-items: center; gap: 2px; min-width: 0; padding: 6px 2px 8px; font-size: 0.78rem; }
+.plant-grid img { width: 56px; height: 56px; }
+@media (max-width: 380px) { .plant-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-height: 480px) and (min-width: 600px) {
+  dialog.card:has(.plant-picker) { width: min(720px, calc(100vw - 32px)); max-width: none; }
+  .plant-picker { grid-template-columns: 1fr 1fr; }
+}
 
 .top-buttons .mail { position: relative; }
 .badge {

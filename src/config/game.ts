@@ -51,6 +51,8 @@ export const MOVE = {
   /** Havoda yo'nalishni o'zgartirish sustroq. */
   airControl: 0.3,
   radius: 0.3,
+  /** Boshgacha balandlik: yuqori qavatdagi narsa shundan pastda bo'lsa to'sadi. */
+  height: 1.4,
   /** Bitta hisob qadami, soniya. Radiusdan ancha kichik siljish beradi. */
   maxStep: 1 / 60,
 } as const

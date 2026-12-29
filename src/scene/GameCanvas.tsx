@@ -9,6 +9,7 @@ import { House } from '../world/House'
 import { Interior } from '../world/Interior'
 import { Scenery } from '../world/Scenery'
 import { bakeGroundShade } from '../world/materials'
+import { paintThumbnails } from '../world/thumbnails'
 import { HORIZON, Sky } from '../world/Sky'
 import { SUN } from '../world/sun'
 import { Yard } from '../world/Yard'
@@ -16,11 +17,14 @@ import { CameraRig } from './CameraRig'
 import { LocalPlayer } from './LocalPlayer'
 import { PartnerPlayer } from './PartnerPlayer'
 
-/** Sahna joylashgach, daraxt va uy soyasini yerga bir marta chizib qo'yadi. */
-function GroundShade() {
+/** Sahna joylashgach bir marta: yerdagi soyalar va ekinlar rasmi. */
+function BakeOnce() {
   const gl = useThree((s) => s.gl)
   const scene = useThree((s) => s.scene)
-  useEffect(() => bakeGroundShade(gl, scene), [gl, scene])
+  useEffect(() => {
+    bakeGroundShade(gl, scene)
+    paintThumbnails(gl)
+  }, [gl, scene])
   return null
 }
 
@@ -46,7 +50,7 @@ export function GameCanvas() {
       <Garden />
       <House />
       <Interior />
-      <GroundShade />
+      <BakeOnce />
       <LocalPlayer />
       <PartnerPlayer />
       <CameraRig />

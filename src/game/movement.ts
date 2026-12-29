@@ -1,7 +1,7 @@
 import { BODY, MOVE } from '../config/game'
-import type { Rect } from '../world/layout'
+import { floorAt } from '../world/layout'
 import { clamp, turnTowards } from './angles'
-import { keepApart, pushOut } from './collision'
+import { keepApart, pushOut, type Obstacle } from './collision'
 
 export interface Motion {
   x: number
@@ -28,7 +28,7 @@ export function speedFor(push: number): number {
   return MOVE.walkSpeed + (MOVE.runSpeed - MOVE.walkSpeed) * t
 }
 
-export const isGrounded = (m: Motion): boolean => m.y === 0 && m.vy === 0
+export const isGrounded = (m: Motion): boolean => m.vy === 0 && m.y === floorAt(m.x, m.z, m.y)
 
 export const horizontalSpeed = (m: Motion): number => Math.hypot(m.vx, m.vz)
 
@@ -37,7 +37,7 @@ export function stepMotion(
   input: MoveInput,
   cameraYaw: number,
   dt: number,
-  colliders: readonly Rect[],
+  colliders: readonly Obstacle[],
   jump = false,
   /** Sherik turgan joy: to'siq bo'lmasa `null`. */
   other: { x: number; z: number } | null = null,
@@ -53,7 +53,8 @@ export function stepMotion(
     targetX = ((cos * input.x - sin * input.y) / push) * speed
     targetZ = ((-sin * input.x - cos * input.y) / push) * speed
   }
-  const grip = isGrounded(m) ? 1 : MOVE.airControl
+  let grounded = isGrounded(m)
+  const grip = grounded ? 1 : MOVE.airControl
   const rate = (speed > 0 ? MOVE.acceleration : MOVE.deceleration) * grip
 
   // Tezlik formulasi aniq integrallanadi, natija FPS'ga bog'liq emas.
@@ -82,11 +83,18 @@ export function stepMotion(
       m.vx = m.vz = 0
     }
 
-    m.y += m.vy * h - (MOVE.gravity * h * h) / 2
-    m.vy -= MOVE.gravity * h
-    if (m.y <= 0) {
-      m.y = 0
-      m.vy = 0
+    const floor = floorAt(m.x, m.z, m.y)
+    // Zinadan tushayotganda havoga ko'tarilib qolmaydi: oyoq pol bilan birga pastlaydi.
+    if (grounded && m.y - floor < 0.3) m.y = floor
+    else {
+      grounded = false
+      m.y += m.vy * h - (MOVE.gravity * h * h) / 2
+      m.vy -= MOVE.gravity * h
+      if (m.y <= floor) {
+        m.y = floor
+        m.vy = 0
+        grounded = true
+      }
     }
   }
   if (speed === 0 && isGrounded(m) && horizontalSpeed(m) < 0.02) m.vx = m.vz = 0

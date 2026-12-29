@@ -1,6 +1,6 @@
 import { BufferGeometry, Float32BufferAttribute, IcosahedronGeometry, PlaneGeometry, type Matrix4 } from 'three'
 import {
-  BORDERS, FENCE_HEIGHT, FURNITURE, GATE, isLawn, PATHS, PATIO, pavingDistance, VEG_SOIL, YARD, YARD_ITEMS as Y, type Rect,
+  BORDERS, FENCE_HEIGHT, FURNITURE, LOFT_FURNITURE, UPPER, GATE, isLawn, PATHS, PATIO, pavingDistance, VEG_SOIL, YARD, YARD_ITEMS as Y, type Rect,
 } from './layout'
 import {
   blobShadowMaterial, boxUv, matrix, mergeParts, outdoorShade, uprightUv, vertexColorMaterial, type Part,
@@ -12,7 +12,6 @@ import {
 } from './materials'
 import {
   appleCrown, apples, appleSpots, appleTrunk, billboard, coreColors, cores, heads, lavender, lavenders, POTS, shrub, shrubs,
-  greenColors, greens, tomatoes, tomatoLeaves,
 } from './plants'
 import { seeded } from './random'
 
@@ -198,7 +197,8 @@ const coreGeometry = new IcosahedronGeometry(0.5, 2)
 coreGeometry.getAttribute('uv').array.forEach((v, i, all) => { all[i] = v * (i % 2 ? 2 : 4) })
 const shadowGeometry = new PlaneGeometry(1, 1).rotateX(-Math.PI / 2)
 const shadows: Matrix4[] = [...Object.values(FURNITURE), bench].map((r) =>
-  matrix([r.x, 0.03, r.z], [0, 0, 0], [r.w * 1.5, 1, r.d * 1.45]))
+  matrix([r.x, 0.036, r.z], [0, 0, 0], [r.w * 1.5, 1, r.d * 1.45]))
+  .concat(Object.values(LOFT_FURNITURE).map((r) => matrix([r.x, UPPER + 0.036, r.z], [0, 0, 0], [r.w * 1.4, 1, r.d * 1.35])))
 
 export function Yard({ lite }: { lite: boolean }) {
   return (
@@ -209,14 +209,11 @@ export function Yard({ lite }: { lite: boolean }) {
       <mesh geometry={boards} material={woodMaterial} castShadow />
       <mesh geometry={shedRoof} material={shingleMaterial} castShadow />
       <mesh geometry={props} material={vertexColorMaterial} castShadow />
-      <mesh geometry={tomatoes} material={vertexColorMaterial} />
       <Instances geometry={shortGrass} material={bladeMaterial} matrices={tufts} half={lite} />
       <Instances geometry={appleTrunk} material={vertexColorMaterial} matrices={appleSpots} castShadow />
       <Instances geometry={apples} material={vertexColorMaterial} matrices={appleSpots} />
       <Instances geometry={appleCrown} material={leafMaterial} matrices={appleSpots} castShadow />
       <Instances geometry={shrub} material={leafMaterial} matrices={shrubs} castShadow />
-      <Instances geometry={shrub} material={leafMaterial} matrices={tomatoLeaves} castShadow />
-      <Instances geometry={shrub} material={leafMaterial} matrices={greens} colors={greenColors} />
       <Instances geometry={coreGeometry} material={foliageMaterial} matrices={cores} colors={coreColors} castShadow />
       <Instances geometry={billboard} material={bloomMaterial} matrices={heads.spots} colors={heads.colors} />
       <Instances geometry={lavender} material={lavenderMaterial} matrices={lavenders} />

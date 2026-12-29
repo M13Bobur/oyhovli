@@ -1,6 +1,6 @@
 import { ANIMATION_NAMES, type AnimationName, type AnimationState } from '../characters/types'
 import { SYNC } from '../config/game'
-import { YARD } from '../world/layout'
+import { floorAt, UPPER, YARD } from '../world/layout'
 import { angleDelta, clamp } from './angles'
 import type { PlayerSnapshot } from './snapshot'
 
@@ -28,7 +28,7 @@ export function parseSample(value: unknown): Sample | null {
   if (!ANIMATION_NAMES.includes(animation as AnimationName)) return null
   return {
     x: clamp(x as number, YARD.minX, YARD.maxX),
-    y: clamp(y as number, 0, 3),
+    y: clamp(y as number, 0, UPPER + 2),
     z: clamp(z as number, YARD.minZ, YARD.maxZ),
     heading: heading as number,
     speed: clamp(speed as number, 0, 6),
@@ -77,7 +77,7 @@ export function createRemoteTrack() {
         // Keyingi xabar kelmadi: joyida turadi, yurish animatsiyasi havoda qolib ketmaydi.
         const settled = !b && time - a.t > INTERVAL_MS
         const name = settled && !POSTURES.has(a.animation) ? 'idle' : a.animation
-        return { x: a.x, y: settled && name === 'idle' ? 0 : a.y, z: a.z, heading: a.heading, name, speed: settled ? 0 : a.speed, vy: 0 }
+        return { x: a.x, y: settled && name === 'idle' ? floorAt(a.x, a.z, a.y) : a.y, z: a.z, heading: a.heading, name, speed: settled ? 0 : a.speed, vy: 0 }
       }
       const span = b.t - a.t
       const k = (time - a.t) / span
