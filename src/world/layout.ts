@@ -327,19 +327,18 @@ export interface Seat {
   /** Turganda chiqadigan bo'sh joy. */
   exitX: number
   exitZ: number
-  /** Yotsa bo'ladigan divan: oyoq uchining joyi, boshi shu o'rindiq tomonda. */
-  lie?: { x: number; y: number; z: number; heading: number }
+  /** Karavot: o'tirmaydi, yotadi. `x`, `z` — oyoq uchi, boshi `heading` ga teskari tomonda. */
+  lying?: boolean
 }
 
 const { sofa, armchair, stoolLeft, stoolRight } = FURNITURE
-const { deskStool } = LOFT_FURNITURE
+const { bed, deskStool } = LOFT_FURNITURE
 const { bench, chairLeft, chairRight } = YARD_ITEMS
 
 export const SEATS: readonly Seat[] = [
   ...[
   ...[-0.42, 0.42].map((dz) => ({
     x: sofa.x + 0.12, y: 0.54, z: sofa.z + dz, heading: Math.PI / 2, exitX: sofa.x + 0.85, exitZ: sofa.z + dz,
-    lie: { x: sofa.x + 0.2, y: 0.55, z: sofa.z - Math.sign(dz) * 0.7, heading: dz < 0 ? 0 : Math.PI },
   })),
   ...[-0.42, 0.42].map((dx) => ({
     x: bench.x + dx, y: 0.45, z: bench.z + 0.05, heading: 0, exitX: bench.x + dx, exitZ: bench.z + 0.7,
@@ -354,4 +353,8 @@ export const SEATS: readonly Seat[] = [
   {
     x: deskStool.x, y: UPPER + 0.46, z: deskStool.z, heading: Math.PI / 2, floor: UPPER, exitX: deskStool.x - 0.6, exitZ: deskStool.z,
   },
+  ...[-1, 1].map((side) => ({
+    x: bed.x + side * 0.47, y: UPPER + 0.64, z: bed.z - 0.45, heading: Math.PI, floor: UPPER, lying: true,
+    exitX: bed.x + side * 1.35, exitZ: bed.z - 0.45,
+  })),
 ]

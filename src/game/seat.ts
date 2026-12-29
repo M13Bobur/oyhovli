@@ -3,6 +3,8 @@ import { turnTowards } from './angles'
 import type { Motion } from './movement'
 
 const REACH = 1.15
+/** Karavotning bir tomonida sherik yotgan bo'lsa, narigi tomoniga shu masofadan ham yotsa bo'ladi. */
+const BED_REACH = 2.1
 const SHARPNESS = 10
 
 /** `sitter` — o'tirgan sherik: uning o'rni band. */
@@ -12,31 +14,19 @@ export function nearestSeat(
   sitter: { x: number; z: number } | null = null,
 ): Seat | null {
   let best: Seat | null = null
-  let bestDistance = REACH
+  let bestDistance = Infinity
+  const taken = (seat: Seat) => sitter !== null && Math.hypot(seat.x - sitter.x, seat.z - sitter.z) < 0.4
+  const shared = seats.some((seat) => seat.lying && taken(seat))
   for (const seat of seats) {
     if (Math.abs(seat.floor - m.y) > 1) continue
-    if (sitter && Math.hypot(seat.x - sitter.x, seat.z - sitter.z) < 0.4) continue
+    if (taken(seat)) continue
     const distance = Math.hypot(seat.x - m.x, seat.z - m.z)
-    if (distance < bestDistance) {
+    if (distance < bestDistance && distance < (seat.lying && shared ? BED_REACH : REACH)) {
       best = seat
       bestDistance = distance
     }
   }
   return best
-}
-
-type Spot = { x: number; z: number }
-
-/** Sherik egallagan o'rindiq joyi. Yotgan bo'lsa, boshi turgan o'rindiq. */
-export function takenSpot(at: Spot, lying: boolean, seats: readonly Seat[]): Spot {
-  if (!lying) return at
-  return seats.find(({ lie }) => lie && Math.hypot(lie.x - at.x, lie.z - at.z) < 0.4) ?? at
-}
-
-/** Divan bo'sh bo'lsa yotadi, sherik yoniga o'tirsa ikkalasi o'tiradi. */
-export function seatPlace(seat: Seat, seats: readonly Seat[], sitter: Spot | null): NonNullable<Seat['lie']> & { lying: boolean } {
-  const shared = sitter && seats.some((s) => s !== seat && s.lie && Math.hypot(s.x - sitter.x, s.z - sitter.z) < 0.4)
-  return seat.lie && !shared ? { ...seat.lie, lying: true } : { ...seat, lying: false }
 }
 
 /** O'rindiqqa o'tirish yoki undan turish paytida silliq siljitadi. Yetib borsa `true`. */

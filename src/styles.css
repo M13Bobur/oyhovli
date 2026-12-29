@@ -325,7 +325,8 @@ dialog.letters {
   margin: 0 auto;
   padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
   border-radius: 0;
-  overflow: hidden;
+  /* `hidden` emas: brauzer maydonni ko'rsatish uchun oynaning ichini surib yubormasin. */
+  overflow: clip;
 }
 dialog.letters[data-keyboard] { height: var(--view-height); max-height: none; margin: 0 auto; padding-bottom: 0; }
 @media (min-width: 600px) and (min-height: 600px) {
@@ -333,9 +334,11 @@ dialog.letters[data-keyboard] { height: var(--view-height); max-height: none; ma
 }
 .letters header { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 18px; border-bottom: 1px solid #eadcc8; }
 .letters header button { display: grid; place-items: center; width: 44px; min-height: 44px; padding: 0; background: none; }
-/* Yotiq telefonda klaviatura ustida joy oz: sarlavha yashirinadi. */
-.letters[data-keyboard='tight'] header { display: none; }
-.letters[data-keyboard='tight'] textarea { max-height: 70px; }
+/* Yotiq telefonda klaviatura ustida 100 piksel ham qolmasligi mumkin: faqat suhbat oxiri va yozuv maydoni. */
+.letters[data-tight] header { display: none; }
+.letters[data-tight] .letter-list { padding-block: 4px; }
+.letters[data-tight] .composer { padding-block: 4px; }
+.letters[data-tight] textarea { max-height: 70px; }
 
 .letter-list {
   display: flex;

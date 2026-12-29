@@ -100,7 +100,7 @@ const frameOf = (r: Rect, height: number): Part[] => [-1, 1].flatMap((s): Part[]
 ])
 
 const chair = (r: Rect): Part[] => [
-  { shape: 'block', size: [0.58, 0.07, 0.56], at: [r.x, 0.42, r.z], color: C.furniture },
+  { shape: 'block', size: [0.6, 0.07, 0.6], at: [r.x, 0.42, r.z], color: C.furniture },
   { shape: 'block', size: [0.58, 0.5, 0.06], at: [r.x, 0.78, r.z + 0.27], rot: [0.14, 0, 0], color: C.furniture },
   ...[-1, 1].flatMap((s): Part[] => [
     { shape: 'block', size: [0.06, 0.05, 0.56], at: [r.x + s * 0.28, 0.66, r.z], color: C.post },

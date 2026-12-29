@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CAMERA } from '../config/game'
-import { CAMERA_BLOCKERS, focusCeiling, isIndoors, OBSTACLES, SPAWN, UPPER } from '../world/layout'
+import { CAMERA_BLOCKERS, focusCeiling, isIndoors, OBSTACLES, SEATS, SPAWN, UPPER } from '../world/layout'
 import { angleDelta } from './angles'
 import { horizontalSpeed, stepMotion, type Motion } from './movement'
 import { createOrbit, fadeFor, stepOrbit, type LookInput } from './orbit'
@@ -80,4 +80,17 @@ describe('kamera', () => {
       if (inside) expect.fail(`kamera to'siq ichida: ${JSON.stringify({ p, inside })}`)
     }
   }, 20000)
+
+  it('karavotda yotganda kamera tiqilib qolmaydi', () => {
+    for (const seat of SEATS.filter((v) => v.lying)) {
+      const subject = {
+        x: seat.x, y: seat.y - CAMERA.lyingDrop, z: seat.z, heading: seat.heading, speed: 0, indoors: true, ceiling: focusCeiling(seat.x),
+      }
+      const o = createOrbit(subject)
+      Object.assign(o, { yaw: seat.heading, pitch: CAMERA.lyingPitch })
+      o.focus.y = subject.y + CAMERA.focusHeight
+      for (let i = 0; i < 180; i++) stepOrbit(o, { dx: 0, dy: 0, zoom: 1, active: false }, 1, subject, 1 / 60, CAMERA_BLOCKERS)
+      expect(o.distance).toBeGreaterThan(CAMERA.fadeStart + 0.5)
+    }
+  })
 })

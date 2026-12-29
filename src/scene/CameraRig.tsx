@@ -4,6 +4,7 @@ import { PerspectiveCamera } from 'three'
 import { CAMERA } from '../config/game'
 import { horizontalSpeed } from '../game/movement'
 import { stepOrbit } from '../game/orbit'
+import { playerSnapshots } from '../game/snapshot'
 import { takeLook } from '../input/input'
 import { motion, orbit } from '../stores/player'
 import { useSettings } from '../stores/settings'
@@ -26,6 +27,7 @@ export function CameraRig() {
     const indoors = isIndoors(motion.x, motion.z, motion.y)
     const subject = {
       ...motion,
+      y: motion.y - (playerSnapshots.latest?.animation === 'lie' ? CAMERA.lyingDrop : 0),
       speed: horizontalSpeed(motion),
       indoors,
       ceiling: indoors ? focusCeiling(motion.x) : undefined,

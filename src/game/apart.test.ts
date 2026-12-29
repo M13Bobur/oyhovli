@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { BODY, MOVE } from '../config/game'
 import { OBSTACLES, SEATS } from '../world/layout'
 import { horizontalSpeed, stepMotion, type Motion } from './movement'
-import { nearestSeat, seatPlace, takenSpot } from './seat'
+import { nearestSeat } from './seat'
 
 const at = (x: number, z: number, heading = 0): Motion => ({ x, y: 0, z, vx: 0, vy: 0, vz: 0, heading })
 const away = { x: 0, y: 1 }
@@ -103,18 +103,14 @@ describe('personajlar bir-birining ichidan o\'tmaydi', () => {
     expect(m.z).toBeGreaterThanOrEqual(0.1 + MOVE.radius - 1e-6)
   })
 
-  it('divanda yolg\'iz yotadi, sherik kelsa ikkalasi o\'tiradi', () => {
-    const [left, right] = SEATS as [(typeof SEATS)[number], (typeof SEATS)[number]]
-    const alone = seatPlace(left, SEATS, null)
-    expect(alone.lying).toBe(true)
-    // Yotgan odam boshi turgan o'rindiqni band qiladi, ikkinchisi bo'sh qoladi.
-    const taken = takenSpot(alone, true, SEATS)
-    expect(taken).toBe(left)
-    expect(nearestSeat(at(right.exitX, right.exitZ), SEATS, taken)).toBe(right)
-    expect(seatPlace(right, SEATS, taken)).toMatchObject({ lying: false, x: right.x, z: right.z })
-    expect(seatPlace(left, SEATS, right).lying).toBe(false)
-    // Boshqa joyda o'tirgan sherik xalaqit bermaydi, skameykada yotilmaydi.
-    expect(seatPlace(left, SEATS, SEATS[4]!).lying).toBe(true)
-    expect(seatPlace(SEATS[2]!, SEATS, null).lying).toBe(false)
+  it('karavotda ikkalasi yonma-yon yotadi, bir tomondan kelsa ham', () => {
+    const beds = SEATS.filter((s) => s.lying)
+    expect(beds).toHaveLength(2)
+    const [left, right] = beds as [(typeof SEATS)[number], (typeof SEATS)[number]]
+    const m = { ...at(left.exitX, left.exitZ), y: left.floor }
+    expect(nearestSeat(m, SEATS)).toBe(left)
+    expect(nearestSeat(m, SEATS, left)).toBe(right)
+    // Karavot ostida, birinchi qavatda turgan odam yotib qolmaydi.
+    expect(nearestSeat({ ...m, y: 0 }, SEATS)?.lying).toBeUndefined()
   })
 })

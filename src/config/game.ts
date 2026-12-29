@@ -71,6 +71,10 @@ export const MOVE = {
 export const CAMERA = {
   /** Qarash nuqtasining yerdan balandligi: yelkadan biroz yuqori. */
   focusHeight: 1.2,
+  /** Yotganda qarash nuqtasi shuncha pasayadi. */
+  lyingDrop: 0.5,
+  lyingPitch: 0.4,
+  lyingTurn: 9,
   startPitch: 0.07,
   minPitch: -0.2,
   maxPitch: 1.15,

@@ -164,13 +164,13 @@ const furnitureWood: Part[] = [
   block([low.w, 0.07, low.d], [low.x, 0.38, low.z], C.wood),
   ...legs(low, 0.36),
   // Kitob javoni
-  block([0.05, 1.95, shelf.d], [shelf.x + 0.19, 0.98, shelf.z], C.dark),
+  block([0.05, 1.86, shelf.d - 0.08], [shelf.x + 0.19, 0.98, shelf.z], C.dark),
   ...[-1, 1].map((s) => block([shelf.w, 1.95, 0.06], [shelf.x, 0.98, shelf.z + s * (shelf.d / 2 - 0.03)], C.wood)),
   ...[0.06, 0.52, 0.99, 1.46, 1.93].map((y) => block([shelf.w, 0.06, shelf.d], [shelf.x, y, shelf.z], C.wood)),
   // Kamin tokchasi
   block([fire.w + 0.14, 0.12, fire.d + 0.16], [fire.x + 0.03, 1.42, fire.z], C.dark),
   // Karavot
-  block([bed.w, 0.28, bed.d], [bed.x, UPPER + 0.24, bed.z], C.wood),
+  block([bed.w, 0.28, bed.d - 0.1], [bed.x, UPPER + 0.24, bed.z], C.wood),
   block([bed.w + 0.1, 0.85, 0.1], [bed.x, UPPER + 0.47, bed.z + bed.d / 2 - 0.05], C.beam),
   block([bed.w + 0.1, 0.5, 0.1], [bed.x, UPPER + 0.27, bed.z - bed.d / 2 + 0.05], C.beam),
   ...[nightstandLeft, nightstandRight].flatMap((r) => [
@@ -261,7 +261,6 @@ const plain: Part[] = [
   ...[-1, 1].flatMap((s) => [
     box([sofa.w, 0.55, 0.24], [sofa.x, 0.33, sofa.z + s * (sofa.d / 2 - 0.12)], C.tealDark),
     box([0.64, 0.17, 0.78], [sofa.x + 0.14, 0.48, sofa.z + s * 0.4], C.teal),
-    // Yostiqlar ikki chetda: yotganda bosh shunga qo'yiladi.
     box([0.46, 0.34, 0.14], [sofa.x + 0.16, 0.7, sofa.z + s * 0.74], s < 0 ? C.mustard : C.cream, [s * 0.35, 0, 0]),
   ]),
   tube([0.12, 0.1, 0.12], [low.x, 0.46, low.z - 0.2], C.white),

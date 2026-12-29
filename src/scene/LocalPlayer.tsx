@@ -3,10 +3,11 @@ import { useFrame } from '@react-three/fiber'
 import type { Group, Mesh } from 'three'
 import { DEFAULT_CHARACTER } from '../characters/registry'
 import type { AnimationName, AnimationState } from '../characters/types'
-import { MOVE } from '../config/game'
+import { CAMERA, MOVE } from '../config/game'
+import { turnTowards } from '../game/angles'
 import { horizontalSpeed, isGrounded, stepMotion } from '../game/movement'
 import { fadeFor } from '../game/orbit'
-import { glideTo, nearestSeat, seatPlace } from '../game/seat'
+import { glideTo, nearestSeat } from '../game/seat'
 import { playerSnapshots } from '../game/snapshot'
 import { readMove, takePress } from '../input/input'
 import { runGardenAction } from '../stores/garden'
@@ -48,7 +49,6 @@ export function LocalPlayer() {
     if (hug.phase === 'hugging' && posture.current.kind === 'free') posture.current = { kind: 'hug' }
 
     const now = posture.current
-    let lying = false
     if (now.kind === 'free') {
       if (act && isGrounded(motion) && !runGardenAction()) {
         posture.current = { kind: 'sit', seat: nearestSeat(motion, SEATS, partnerPose.sitter) }
@@ -61,9 +61,12 @@ export function LocalPlayer() {
         posture.current = now.seat ? { kind: 'rise', seat: now.seat } : { kind: 'free' }
         setSitting(false)
       } else if (now.seat) {
-        const place = seatPlace(now.seat, SEATS, partnerPose.sitter)
-        lying = place.lying
-        glideTo(motion, place.x, place.y, place.z, place.heading, dt)
+        const settled = glideTo(motion, now.seat.x, now.seat.y, now.seat.z, now.seat.heading, dt)
+        // Karavotning bosh tomoni devor: kamera oyoq tomonga o'tadi, keyin uni foydalanuvchi buradi.
+        if (now.seat.lying && !settled) {
+          orbit.yaw = turnTowards(orbit.yaw, now.seat.heading, CAMERA.lyingTurn * dt)
+          orbit.pitch += (CAMERA.lyingPitch - orbit.pitch) * (1 - Math.exp(-CAMERA.lyingTurn * dt))
+        }
       } else {
         stepMotion(motion, STILL, orbit.yaw, dt, OBSTACLES)
       }
@@ -77,7 +80,7 @@ export function LocalPlayer() {
 
     const speed = horizontalSpeed(motion)
     let name: AnimationName = 'idle'
-    if (posture.current.kind === 'sit') name = lying ? 'lie' : 'sit'
+    if (posture.current.kind === 'sit') name = posture.current.seat?.lying ? 'lie' : 'sit'
     else if (posture.current.kind === 'hug') name = 'hug'
     else if (posture.current.kind === 'free' && !isGrounded(motion)) name = 'jump'
     else if (speed > RUN_FROM) name = 'run'
