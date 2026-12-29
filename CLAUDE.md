@@ -7,7 +7,7 @@ Foydalanuvchi bilan o'zbek tilida (lotin) gaplash. To'liq reja va baza sxemasi: 
 - 0-bosqich: tasdiqlandi (2026-12-29).
 - 1-bosqich: qayta ishlandi (uchinchi shaxs kamerasi, joystik, yangi sahna). foydalanuvchi 2-bosqichga o'tishni tasdiqladi (2026-12-29). Haqiqiy telefonda FPS hali tasdiqlanmagan.
 - 2-bosqich: tayyor, haqiqiy Supabase'da ro'yxatdan o'tish va juftlashish ishladi (2026-12-29).
-- 3-bosqich: kod tayyor, sinov serverida ikki oynada tekshirilgan. Foydalanuvchi `0002_jonli_kanal.sql` ni ishga tushirishi va haqiqiy Supabase'da sinashi kutilmoqda.
+- 3-bosqich: tayyor, haqiqiy Supabase'da sherik ko'rinishi tasdiqlandi (2026-12-29). Quchoqlash, qayta ulanish va telefondagi FPS bo'yicha foydalanuvchi hali xabar bermagan.
 - Keyingi: foydalanuvchi "davom et" desa, 4-bosqich (gullar, xatlar, kunlar hisobi).
 
 ## Buyruqlar
