@@ -69,11 +69,11 @@ const bushes: Matrix4[] = Array.from({ length: 44 }, (_, i) => {
   return matrix([x, -0.1, z], [0, random() * 6.3, 0], [size, size, size])
 })
 
-export function Scenery() {
+export function Scenery({ lite }: { lite: boolean }) {
   return (
     <>
       <mesh geometry={land} material={vertexColorMaterial} />
-      <Instances geometry={treeGeometry} material={vertexColorMaterial} matrices={trees} />
+      <Instances geometry={treeGeometry} material={vertexColorMaterial} matrices={trees} half={lite} />
       <Instances geometry={bushGeometry} material={vertexColorMaterial} matrices={bushes} />
     </>
   )

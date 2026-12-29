@@ -22,7 +22,7 @@ Tasdiqlangan: 2026-12-29. Joriy holat `CLAUDE.md` da.
 | @electric-sql/pglite (faqat testda) | 0.6.4 |
 
 - Versiyalar `package.json` da aniq qotiriladi. React 19.4 ga R3F qo'llamaguncha o'tilmaydi.
-- `npm audit`: 4 ta o'rtacha ogohlantirish, hammasi vite-plugin-pwa → workbox-build → glob/minimatch zanjirida. Bu faqat build vositasi, brauzerga tushmaydi. 5-bosqichda qayta tekshiriladi.
+- `npm audit`: 4 ta o'rtacha ogohlantirish, hammasi vite-plugin-pwa → workbox-build → glob/minimatch zanjirida. Bu faqat build vositasi, brauzerga tushmaydi. 5-bosqichda qayta tekshirildi: o'zgarmagan, `npm audit --omit=dev` 0 ta.
 - drei'dan `StatsGl` import qilinmaydi: u three'ning ikkinchi nusxasini (0.170) olib keladi.
 
 ## 2. Papkalar

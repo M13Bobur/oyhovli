@@ -16,6 +16,8 @@ import { PartnerPlayer } from './PartnerPlayer'
 
 export function GameCanvas() {
   const [dpr, setDpr] = useState<number>(Math.min(window.devicePixelRatio, GAME.maxDpr))
+  /** Kuchsiz telefon: avval tiniqlik, u yetmasa o't-o'lan kamayadi. */
+  const [lite, setLite] = useState(false)
   return (
     <Canvas
       className="scene"
@@ -27,10 +29,10 @@ export function GameCanvas() {
       <fog attach="fog" args={[HORIZON, 32, 135]} />
       <hemisphereLight args={['#f3f8ff', '#e6dcc4', 2.35]} />
       <directionalLight position={SUN} intensity={1.9} color="#ffe6c4" />
-      <PerformanceMonitor onDecline={() => setDpr(GAME.minDpr)} />
+      <PerformanceMonitor onDecline={() => (dpr > GAME.minDpr ? setDpr(GAME.minDpr) : setLite(true))} />
       <Sky />
-      <Scenery />
-      <Yard />
+      <Scenery lite={lite} />
+      <Yard lite={lite} />
       <Garden />
       <House />
       <Interior />

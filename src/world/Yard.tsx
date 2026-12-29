@@ -128,14 +128,14 @@ const shadows: Matrix4[] = [
   ...TREES.map((t) => matrix([t.x + 0.25, 0.015, t.z - 0.3], [0, 0, 0], [2.3 * t.size, 1, 2.1 * t.size])),
 ]
 
-export function Yard() {
+export function Yard({ lite }: { lite: boolean }) {
   return (
     <>
       <mesh geometry={lawn} material={vertexColorMaterial} />
       <mesh geometry={items} material={vertexColorMaterial} />
       <Instances geometry={picketGeometry} material={vertexColorMaterial} matrices={pickets} />
-      <Instances geometry={tuftGeometry} material={vertexColorMaterial} matrices={tufts} />
-      <Instances geometry={daisyGeometry} material={vertexColorMaterial} matrices={daisies} />
+      <Instances geometry={tuftGeometry} material={vertexColorMaterial} matrices={tufts} half={lite} />
+      <Instances geometry={daisyGeometry} material={vertexColorMaterial} matrices={daisies} half={lite} />
       <Instances geometry={shadowGeometry} material={blobShadowMaterial} matrices={shadows} renderOrder={1} />
     </>
   )

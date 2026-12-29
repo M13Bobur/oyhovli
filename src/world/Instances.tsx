@@ -6,10 +6,12 @@ interface Props {
   material: Material
   matrices: readonly Matrix4[]
   renderOrder?: number
+  /** Kuchsiz telefonda faqat yarmi chiziladi. */
+  half?: boolean
 }
 
 /** Takroriy obyektlar bitta chizish buyrug'ida. */
-export function Instances({ geometry, material, matrices, renderOrder = 0 }: Props) {
+export function Instances({ geometry, material, matrices, renderOrder = 0, half = false }: Props) {
   const ref = useRef<InstancedMesh>(null)
   useLayoutEffect(() => {
     const mesh = ref.current
@@ -18,6 +20,9 @@ export function Instances({ geometry, material, matrices, renderOrder = 0 }: Pro
     mesh.instanceMatrix.needsUpdate = true
     mesh.computeBoundingSphere()
   }, [matrices])
+  useLayoutEffect(() => {
+    if (ref.current) ref.current.count = half ? Math.ceil(matrices.length / 2) : matrices.length
+  }, [half, matrices])
   return (
     <instancedMesh
       ref={ref}

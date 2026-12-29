@@ -9,7 +9,8 @@ Foydalanuvchi bilan o'zbek tilida (lotin) gaplash. To'liq reja va baza sxemasi: 
 - 2-bosqich: tayyor, haqiqiy Supabase'da ro'yxatdan o'tish va juftlashish ishladi (2026-12-29).
 - 3-bosqich: tayyor, haqiqiy Supabase'da sherik ko'rinishi tasdiqlandi (2026-12-29). Quchoqlash, qayta ulanish va telefondagi FPS bo'yicha foydalanuvchi hali xabar bermagan.
 - 4-bosqich: kod tayyor, sinov serverida ikki oynada tekshirildi (2026-12-29). Haqiqiy Supabase'da `0003_gul_va_xat.sql` ishga tushirilishi va tekshirilishi kerak.
-- Keyingi: foydalanuvchi "davom et" desa, 5-bosqich (PWA, unumdorlik, hajm, `docs/JOYLASH.md`).
+- 5-bosqich: kod tayyor (2026-12-29). Edge'da o'rnatish talablari va oflayn ochilish tekshirildi. Qolgani: foydalanuvchi joylashi (`docs/JOYLASH.md`), haqiqiy telefonda o'rnatish va FPS.
+- Rejadagi bosqichlar tugadi. Yangi funksiya faqat foydalanuvchi so'rasa.
 
 ## Buyruqlar
 
@@ -48,6 +49,9 @@ Foydalanuvchi bilan o'zbek tilida (lotin) gaplash. To'liq reja va baza sxemasi: 
 - Kadrda o'zgaradigan holat `motion` va `orbit` obyektlarida (`src/stores/player.ts`), React state'da emas.
 - Gorizontal ekran asosiy, vertikal ham ishlaydi. To'liq ekran tugmasi brauzer qo'llamasa ko'rinmaydi.
 - Ekranlar `src/stores/session.ts` dagi `stage` bo'yicha almashadi (`src/App.tsx`). Juftlashguncha faqat taklif ekrani ko'rinadi. three.js faqat profil va o'yin ekranida yuklanadi: `App`, `session`, `net` dan `characters/` yoki `scene/` import qilinmaydi.
+- PWA: `vite.config.ts` da vite-plugin-pwa. Faqat o'yin fayllari keshlanadi, Supabase javoblari emas. Yangi versiya ilova yopilib ochilganda almashadi, o'yin o'rtasida yangilanmaydi. Ikonka manbasi `public/icon.svg`, PNG'lar undan chizilgan.
+- Sahna: ~54 chizish buyrug'i, ~107 ming uchburchak. FPS 40 dan tushsa avval DPR 1, keyin o't, gul va uzoq daraxtlarning yarmi (`lite`).
+- Joylash: Cloudflare Pages, `dist` qo'lda yuklanadi, sarlavhalar `public/_headers` da.
 - FPS faqat manzilga `?fps` qo'shilganda ko'rinadi.
 - Baza: `supabase/migrations`. Har jadvalda RLS va aniq `grant`; standart ruxsatlarga tayanilmaydi. Yozish `security definer` funksiyalar orqali, faqat profil yaratish to'g'ridan-to'g'ri. Qo'llangan migratsiya o'zgartirilmaydi, yangi fayl qo'shiladi.
 - RLS testlari `supabase/tests` da haqiqiy Postgres (PGlite) ustida `npm test` bilan yuradi. Yangi jadvalga test shart.
