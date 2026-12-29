@@ -14,7 +14,7 @@ Foydalanuvchi bilan o'zbek tilida (lotin) gaplash. To'liq reja va baza sxemasi: 
 - Uy ichi, ikkinchi qavat, sabzavotlar va rasmli tanlash qo'shildi (2026-12-29), sinov serverida ikki oynada tekshirildi. Telefonda tekshirilishi kerak.
 - Hosilni yig'ish qo'shildi (2026-12-29). `0004_hosil.sql` haqiqiy Supabase'da ishga tushirilgan (2026-12-29), yig'ishning o'zi u yerda hali sinalmagan.
 - Hovli va uy foydalanuvchi bergan ikki rasm bo'yicha qayta ishlandi (2026-12-29): joylashuv shu rasmlardagidek saqlanadi. Foydalanuvchi telefonida silliq ishladi (2026-12-29, aniq FPS raqami aytilmagan).
-- Google va Apple bilan kirish kodi tayyor (2026-12-29), sinov serverida tekshirildi. Supabase'da hali yoqilmagan, foydalanuvchi `docs/KIRISH.md` bo'yicha yoqadi.
+- Google va Apple bilan kirish kodi tayyor (2026-12-29), sinov serverida tekshirildi. Google haqiqiy Supabase'da yoqilgan (2026-12-29), telefonda kirish hali tasdiqlanmagan. Apple yoqilmagan (pullik).
 
 ## Buyruqlar
 
