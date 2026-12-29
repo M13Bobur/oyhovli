@@ -69,10 +69,10 @@ describe('kamera', () => {
       stepMotion(m, input, o.yaw, dt, OBSTACLES, random() < 0.02)
       const look = { dx: (random() - 0.5) * 60, dy: (random() - 0.5) * 60, zoom: 0.9 + random() * 0.21, active: true }
       const p = stepOrbit(o, look, 1, { ...m, speed: horizontalSpeed(m), indoors: isIndoors(m.x, m.z) }, dt, CAMERA_BLOCKERS)
-      expect(p.y).toBeGreaterThan(CAMERA.minHeight - 1e-6)
+      if (!(p.y > CAMERA.minHeight - 1e-6)) expect.fail(`kamera juda past: ${JSON.stringify(p)}`)
       const inside = CAMERA_BLOCKERS.find((b) =>
         Math.abs(p.x - b.x) < b.w / 2 + 0.17 && Math.abs(p.z - b.z) < b.d / 2 + 0.17 && p.y > b.y0 - 0.17 && p.y < b.y1 + 0.17)
       if (inside) expect.fail(`kamera to'siq ichida: ${JSON.stringify({ p, inside })}`)
     }
-  })
+  }, 20000)
 })

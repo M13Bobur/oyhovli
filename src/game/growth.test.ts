@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { OBSTACLES, PLOTS } from '../world/layout'
+import { OBSTACLES, PLOTS, SPAWN } from '../world/layout'
 import { MOVE } from '../config/game'
 import { dayNumber, flowerState, type Flower } from './growth'
 import { nearestPlot } from './plot'
@@ -39,10 +39,9 @@ describe('gul joylari', () => {
     expect(PLOTS).toHaveLength(12)
     PLOTS.forEach((p, i) => {
       const bed = OBSTACLES.find((o) => Math.abs(p.x - o.x) < o.w / 2 && Math.abs(p.z - o.z) < o.d / 2)!
-      const side = Math.sign(p.x - bed.x)
-      const edge = { x: bed.x + side * (bed.w / 2 + MOVE.radius + 0.05), z: p.z }
+      const edge = { x: p.x, z: bed.z + bed.d / 2 + MOVE.radius + 0.05 }
       expect(nearestPlot(edge.x, edge.z)).toBe(i)
     })
-    expect(nearestPlot(0, 3.4)).toBeNull()
+    expect(nearestPlot(SPAWN.x, SPAWN.z)).toBeNull()
   })
 })

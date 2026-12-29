@@ -10,7 +10,8 @@ Foydalanuvchi bilan o'zbek tilida (lotin) gaplash. To'liq reja va baza sxemasi: 
 - 3-bosqich: tayyor, haqiqiy Supabase'da sherik ko'rinishi tasdiqlandi (2026-12-29). Quchoqlash, qayta ulanish va telefondagi FPS bo'yicha foydalanuvchi hali xabar bermagan.
 - 4-bosqich: kod tayyor, sinov serverida ikki oynada tekshirildi (2026-12-29). Haqiqiy Supabase'da `0003_gul_va_xat.sql` ishga tushirilishi va tekshirilishi kerak.
 - 5-bosqich: kod tayyor (2026-12-29). Edge'da o'rnatish talablari va oflayn ochilish tekshirildi. Qolgani: foydalanuvchi joylashi (`docs/JOYLASH.md`), haqiqiy telefonda o'rnatish va FPS.
-- Rejadagi bosqichlar tugadi. Yangi funksiya faqat foydalanuvchi so'rasa.
+- Rejadagi bosqichlar tugadi. Yangi funksiya faqat foydalanuvchi so'rasa. Joylash keyinga surilgan.
+- Hovli va uy foydalanuvchi bergan ikki rasm bo'yicha qayta ishlandi (2026-12-29): joylashuv shu rasmlardagidek saqlanadi. Telefondagi FPS tasdiqlanmagan.
 
 ## Buyruqlar
 
@@ -51,7 +52,11 @@ Foydalanuvchi bilan o'zbek tilida (lotin) gaplash. To'liq reja va baza sxemasi: 
 - Gorizontal ekran asosiy, vertikal ham ishlaydi. To'liq ekran tugmasi brauzer qo'llamasa ko'rinmaydi.
 - Ekranlar `src/stores/session.ts` dagi `stage` bo'yicha almashadi (`src/App.tsx`). Juftlashguncha faqat taklif ekrani ko'rinadi. three.js faqat profil va o'yin ekranida yuklanadi: `App`, `session`, `net` dan `characters/` yoki `scene/` import qilinmaydi.
 - PWA: `vite.config.ts` da vite-plugin-pwa. Faqat o'yin fayllari keshlanadi, Supabase javoblari emas. Yangi versiya ilova yopilib ochilganda almashadi, o'yin o'rtasida yangilanmaydi. Ikonka manbasi `public/icon.svg`, PNG'lar undan chizilgan.
-- Sahna: ~54 chizish buyrug'i, ~107 ming uchburchak. FPS 40 dan tushsa avval DPR 1, keyin o't, gul va uzoq daraxtlarning yarmi (`lite`).
+- Sahna: ~73 chizish buyrug'i, ~130 ming uchburchak (chegara: 80 va 180 ming). FPS 40 dan tushsa avval DPR 1, keyin o't, buta va o'rmon daraxtlarining yarmi (`lite`).
+- Teksturalar (`src/world/textures.ts`) telefonda canvas'da chiziladi, rasm yuklanmaydi. Umumiy materiallar `src/world/materials.ts` da, o'simliklar `src/world/plants.ts` da.
+- Quyosh soyasi: `bakeGroundShade` sahna ochilganda `castShadow` belgili narsalarni yerga bir marta chizadi, real vaqtli soya emas. Yangi katta narsaga `castShadow` qo'yiladi; ustiga soya tushadigan yer materiali `onGround` orqali. Yo'nalish `src/world/sun.ts` da.
+- Qo'shni uylar uyning o'z geometriyasi, faqat nusxasi. Oyna tashqaridan to'q, ichkaridan shaffof.
+- 12 ta gul joyi uchta baland egatning old qatorida (egat boshiga 4 ta), raqamlari o'zgarmagan: baza o'zgarishsiz.
 - Joylash: Cloudflare Pages, `dist` qo'lda yuklanadi, sarlavhalar `public/_headers` da.
 - FPS faqat manzilga `?fps` qo'shilganda ko'rinadi.
 - Baza: `supabase/migrations`. Har jadvalda RLS va aniq `grant`; standart ruxsatlarga tayanilmaydi. Yozish `security definer` funksiyalar orqali, faqat profil yaratish to'g'ridan-to'g'ri. Qo'llangan migratsiya o'zgartirilmaydi, yangi fayl qo'shiladi.

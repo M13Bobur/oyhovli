@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CHARACTER_SCALE, MOVE } from '../config/game'
-import { FURNITURE, HOUSE, OBSTACLES, SEATS, SPAWN, TREES, YARD, YARD_ITEMS, type Rect } from '../world/layout'
+import { BORDERS, FURNITURE, HOUSE, OBSTACLES, SEATS, SPAWN, TREES, YARD, YARD_ITEMS, type Rect } from '../world/layout'
 import { turnTowards } from './angles'
 import { LEG, phaseStep, swingAngle } from './gait'
 import { glideTo, nearestSeat } from './seat'
@@ -136,7 +136,7 @@ describe("to'qnashuv", () => {
   })
 
   it('eshikdan xonaga kiradi', () => {
-    const m = run(at(SPAWN.x, SPAWN.z), forward, 0, 1.6, 60, OBSTACLES)
+    const m = run(at(SPAWN.x, SPAWN.z), forward, 0, 4, 60, OBSTACLES)
     expect(m.z).toBeLessThan(HOUSE.maxZ - 0.5)
   })
 
@@ -168,12 +168,12 @@ describe("to'qnashuv", () => {
     for (let q = 0; q < queue.length; q++) {
       const [i, j] = queue[q]!
       for (const [a, b] of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]] as [number, number][]) {
-        if (Math.abs(a) > 120 || b < -130 || b > 180 || seen.has(key(a, b)) || !free(a / 10, b / 10)) continue
+        if (Math.abs(a) > YARD.maxX * 10 || b < YARD.minZ * 10 || b > YARD.maxZ * 10 || seen.has(key(a, b)) || !free(a / 10, b / 10)) continue
         seen.add(key(a, b))
         queue.push([a, b])
       }
     }
-    for (const o of [...Object.values(FURNITURE), ...Object.values(YARD_ITEMS), ...TREES.map((t) => ({ ...t, w: 0.6, d: 0.6 }))]) {
+    for (const o of [...Object.values(FURNITURE), ...Object.values(YARD_ITEMS), ...Object.values(BORDERS), ...TREES.map((t) => ({ ...t, w: 0.6, d: 0.6 }))]) {
       expect(queue.some(([i, j]) => gap(at(i / 10, j / 10), o) < 0.5)).toBe(true)
     }
   })

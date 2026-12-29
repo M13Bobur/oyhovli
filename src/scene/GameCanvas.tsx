@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Canvas } from '@react-three/fiber'
+import { useEffect, useState } from 'react'
+import { Canvas, useThree } from '@react-three/fiber'
 import { PerformanceMonitor } from '@react-three/drei/core/PerformanceMonitor'
 import { NoToneMapping } from 'three'
 import { GAME } from '../config/game'
@@ -8,11 +8,21 @@ import { Garden } from '../world/Garden'
 import { House } from '../world/House'
 import { Interior } from '../world/Interior'
 import { Scenery } from '../world/Scenery'
-import { HORIZON, Sky, SUN } from '../world/Sky'
+import { bakeGroundShade } from '../world/materials'
+import { HORIZON, Sky } from '../world/Sky'
+import { SUN } from '../world/sun'
 import { Yard } from '../world/Yard'
 import { CameraRig } from './CameraRig'
 import { LocalPlayer } from './LocalPlayer'
 import { PartnerPlayer } from './PartnerPlayer'
+
+/** Sahna joylashgach, daraxt va uy soyasini yerga bir marta chizib qo'yadi. */
+function GroundShade() {
+  const gl = useThree((s) => s.gl)
+  const scene = useThree((s) => s.scene)
+  useEffect(() => bakeGroundShade(gl, scene), [gl, scene])
+  return null
+}
 
 export function GameCanvas() {
   const [dpr, setDpr] = useState<number>(Math.min(window.devicePixelRatio, GAME.maxDpr))
@@ -26,9 +36,9 @@ export function GameCanvas() {
       fallback={<p className="no-webgl">{uz.noWebgl}</p>}
     >
       <color attach="background" args={[HORIZON]} />
-      <fog attach="fog" args={[HORIZON, 32, 135]} />
-      <hemisphereLight args={['#f3f8ff', '#e6dcc4', 2.35]} />
-      <directionalLight position={SUN} intensity={1.9} color="#ffe6c4" />
+      <fog attach="fog" args={[HORIZON, 38, 190]} />
+      <hemisphereLight args={['#eaf3ff', '#c9c39a', 1.95]} />
+      <directionalLight position={SUN} intensity={2.7} color="#ffe9c8" />
       <PerformanceMonitor onDecline={() => (dpr > GAME.minDpr ? setDpr(GAME.minDpr) : setLite(true))} />
       <Sky />
       <Scenery lite={lite} />
@@ -36,6 +46,7 @@ export function GameCanvas() {
       <Garden />
       <House />
       <Interior />
+      <GroundShade />
       <LocalPlayer />
       <PartnerPlayer />
       <CameraRig />

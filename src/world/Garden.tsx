@@ -6,14 +6,14 @@ import { updateTarget, useGarden } from '../stores/garden'
 import { flowerGeometry } from './flowers'
 import { matrix, mergeParts, vertexColorMaterial } from './geometry'
 import { Instances } from './Instances'
-import { PLOTS } from './layout'
+import { PLOTS, SOIL_Y } from './layout'
 
-const SOIL_Y = 0.142
-const FLOWER_SCALE = 1.35
+const PATCH_Y = SOIL_Y + 0.012
+const FLOWER_SCALE = 1.2
 const patch = (color: string) =>
-  mergeParts([{ shape: 'disc', size: [0.62, 1, 0.62], at: [0, 0, 0], color, shade: 1 }])
-const SOIL = { empty: patch('#96705a'), dry: patch('#c9a98a'), wet: patch('#6f4d39') }
-const ring = new RingGeometry(0.33, 0.39, 28).rotateX(-Math.PI / 2)
+  mergeParts([{ shape: 'disc', size: [0.5, 1, 0.5], at: [0, 0, 0], color, shade: 1 }])
+const SOIL = { empty: patch('#8a5a3a'), dry: patch('#b98d66'), wet: patch('#5a3622') }
+const ring = new RingGeometry(0.27, 0.32, 28).rotateX(-Math.PI / 2)
 const ringMaterial = new MeshBasicMaterial({ color: '#fff6d8' })
 
 export function Garden() {
@@ -33,10 +33,10 @@ export function Garden() {
       const flower = flowers.find((f) => f.plot === i)
       const state = flower && flowerState(flower, now)
       const soil = !state ? 'empty' : state.dry ? 'dry' : 'wet'
-      add(soil, SOIL[soil], matrix([plot.x, SOIL_Y, plot.z]))
+      add(soil, SOIL[soil], matrix([plot.x, PATCH_Y, plot.z]))
       if (!flower || !state) return
       const { key, geometry } = flowerGeometry(flower.species, state.stage)
-      add(key, geometry, matrix([plot.x, SOIL_Y, plot.z], [0, i * 1.9, 0], [FLOWER_SCALE, FLOWER_SCALE, FLOWER_SCALE]))
+      add(key, geometry, matrix([plot.x, PATCH_Y, plot.z], [0, i * 1.9, 0], [FLOWER_SCALE, FLOWER_SCALE, FLOWER_SCALE]))
     })
     return [...byKey]
   }, [flowers, now])
@@ -48,7 +48,7 @@ export function Garden() {
         // Soni o'zgarsa, instancing buferi yangidan yaratiladi.
         <Instances key={`${key}:${matrices.length}`} geometry={geometry} material={vertexColorMaterial} matrices={matrices} />
       ))}
-      {spot && <mesh geometry={ring} material={ringMaterial} position={[spot.x, SOIL_Y + 0.006, spot.z]} />}
+      {spot && <mesh geometry={ring} material={ringMaterial} position={[spot.x, PATCH_Y + 0.006, spot.z]} />}
     </>
   )
 }

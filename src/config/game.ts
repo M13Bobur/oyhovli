@@ -58,12 +58,12 @@ export const MOVE = {
 export const CAMERA = {
   /** Qarash nuqtasining yerdan balandligi: yelkadan biroz yuqori. */
   focusHeight: 1.2,
-  startPitch: 0.3,
+  startPitch: 0.07,
   minPitch: -0.2,
   maxPitch: 1.15,
-  startDistance: 3.8,
+  startDistance: 5,
   minDistance: 1.7,
-  maxDistance: 6.5,
+  maxDistance: 7.5,
   indoorScale: 0.68,
   /** Kamera atrofidagi bo'sh joy; yaqin kesish tekisligidan katta bo'lishi shart. */
   radius: 0.2,
@@ -79,7 +79,7 @@ export const CAMERA = {
   /** Shu masofadan yaqinda personaj xiralasha boshlaydi va butunlay yo'qoladi. */
   fadeStart: 1.25,
   fadeEnd: 0.65,
-  fovLandscape: 52,
+  fovLandscape: 60,
   fovPortrait: 66,
 } as const
 

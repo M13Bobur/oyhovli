@@ -69,8 +69,24 @@ function shapeOf({ shape, size }: Part): BufferGeometry {
   }
 }
 
+/** Tekstura koordinatasi: dunyodagi joy va yuza yo'nalishidan. */
+export type UvMap = (x: number, y: number, z: number, nx: number, ny: number, nz: number) => readonly [number, number]
+
+/** Quti usulida: har yuza o'zi qaragan tomondan yopishtiriladi. `tile` — tekstura necha metr. */
+export const boxUv = (tile: number): UvMap => (x, y, z, nx, ny, nz) =>
+  Math.abs(ny) > 0.7 ? [x / tile, z / tile] : Math.abs(nx) > Math.abs(nz) ? [z / tile, y / tile] : [x / tile, y / tile]
+
+/** Tik taxtalar uchun: tekstura 90° burilgan. */
+export const uprightUv = (tile: number): UvMap => {
+  const flat = boxUv(tile)
+  return (...at) => {
+    const [u, v] = flat(...at)
+    return [v, u]
+  }
+}
+
 /** Qimirlamaydigan qismlarni bitta geometriyaga birlashtiradi: bitta chizish buyrug'i. */
-export function mergeParts(parts: readonly Part[], shade: Shade = () => 1): BufferGeometry {
+export function mergeParts(parts: readonly Part[], shade: Shade = () => 1, uv?: UvMap): BufferGeometry {
   const color = new Color()
   const pieces = parts.map((part) => {
     const source = shapeOf(part)
@@ -81,12 +97,19 @@ export function mergeParts(parts: readonly Part[], shade: Shade = () => 1): Buff
     const position = piece.getAttribute('position')
     const normal = piece.getAttribute('normal')
     const colors = new Float32Array(position.count * 3)
+    const uvs: number[] = []
     color.set(part.color)
     for (let i = 0; i < position.count; i++) {
       const light = part.shade ?? shade(position.getY(i), normal.getX(i), normal.getY(i), normal.getZ(i))
       colors[i * 3] = color.r * light
       colors[i * 3 + 1] = color.g * light
       colors[i * 3 + 2] = color.b * light
+    }
+    if (uv) {
+      for (let i = 0; i < position.count; i++) {
+        uvs.push(...uv(position.getX(i), position.getY(i), position.getZ(i), normal.getX(i), normal.getY(i), normal.getZ(i)))
+      }
+      piece.setAttribute('uv', new Float32BufferAttribute(uvs, 2))
     }
     piece.setAttribute('color', new Float32BufferAttribute(colors, 3))
     return piece
@@ -134,3 +157,43 @@ export const blobShadowMaterial = new MeshBasicMaterial({
   opacity: 0.34,
   depthWrite: false,
 })
+
+export interface Card {
+  at: Vec3
+  size: number
+  /** Kartaning qaragan tomoni va yoritilish yo'nalishi. */
+  facing: Vec3
+  spin: number
+  color: string
+}
+
+/** Barg kartalari: har biri bitta kvadrat. Normal toj markazidan tashqariga, shuning uchun toj yaxlit ko'rinadi. */
+export function mergeCards(cards: readonly Card[], center: Vec3): BufferGeometry {
+  const position: number[] = []
+  const normal: number[] = []
+  const uv: number[] = []
+  const colors: number[] = []
+  const color = new Color()
+  const turn = new Quaternion()
+  const corner = new Vector3()
+  const out = new Vector3()
+  for (const card of cards) {
+    const forward = new Vector3(...card.facing).normalize()
+    turn.setFromUnitVectors(new Vector3(0, 0, 1), forward).multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), card.spin))
+    color.set(card.color)
+    for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]] as const) {
+      corner.set((u - 0.5) * card.size, (v - 0.5) * card.size, 0).applyQuaternion(turn).add(out.set(...card.at))
+      position.push(corner.x, corner.y, corner.z)
+      out.set(corner.x - center[0], corner.y - center[1], corner.z - center[2]).normalize()
+      normal.push(out.x, out.y, out.z)
+      uv.push(u, v)
+      colors.push(color.r, color.g, color.b)
+    }
+  }
+  const geometry = new BufferGeometry()
+  geometry.setAttribute('position', new Float32BufferAttribute(position, 3))
+  geometry.setAttribute('normal', new Float32BufferAttribute(normal, 3))
+  geometry.setAttribute('uv', new Float32BufferAttribute(uv, 2))
+  geometry.setAttribute('color', new Float32BufferAttribute(colors, 3))
+  return geometry
+}
