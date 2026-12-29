@@ -1,8 +1,13 @@
-import { useMemo, useRef, type ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { CapsuleGeometry, ConeGeometry, IcosahedronGeometry, MathUtils, MeshLambertMaterial, type Group } from 'three'
-import type { CharacterModelProps } from '../types'
-import { POSES, type Pose } from './poses'
+import { CapsuleGeometry, ConeGeometry, IcosahedronGeometry, MeshLambertMaterial, type Group } from 'three'
+import type { AnimationName, CharacterModelProps } from '../types'
+import { phaseStep, swingAngle } from '../../game/gait'
+import { locomotionPose, mixPose, POSES, smoothstep, type Pose } from './poses'
+
+const LOCOMOTION: ReadonlySet<AnimationName> = new Set(['idle', 'walk', 'run'])
+const BLEND_SECONDS = 0.2
+const LANDING_SECONDS = 0.24
 
 const ball = new IcosahedronGeometry(0.5, 3)
 const limb = new CapsuleGeometry(0.5, 1, 4, 10)
@@ -70,25 +75,47 @@ export function Rig({ animation, look, earLeft, earRight, tail, face, outfit, sl
   const earL = useRef<Group>(null)
   const earR = useRef<Group>(null)
   const tailRef = useRef<Group>(null)
-  const pose = useMemo<Pose>(() => POSES.idle(0), [])
+  const motion = useRef({ pose: null as Pose | null, from: null as Pose | null, kind: '', fade: 1, phase: 0, landing: 1 })
 
   useFrame(({ clock }, delta) => {
     const t = clock.elapsedTime
-    const target = POSES[animation.current](t)
     const dt = Math.min(delta, 0.1)
-    for (const key in pose) {
-      const k = key as keyof Pose
-      pose[k] = MathUtils.damp(pose[k], target[k], 16, dt)
+    const { name, speed, vy } = animation.current
+    const m = motion.current
+    const moving = LOCOMOTION.has(name)
+    const kind = moving ? 'move' : name
+
+    // Tur almashganda oxirgi holatdan yangisiga o'tadi; qadam ichida kechikish yo'q.
+    if (kind !== m.kind) {
+      if (m.kind === 'jump') m.landing = 0
+      m.from = m.pose
+      m.fade = 0
+      m.kind = kind
     }
+    m.fade = Math.min(1, m.fade + dt / BLEND_SECONDS)
+    m.landing = Math.min(1, m.landing + dt / LANDING_SECONDS)
+    if (moving) m.phase = (m.phase + phaseStep(speed, dt)) % (Math.PI * 2)
+
+    const context = { t, phase: m.phase, swing: swingAngle(speed), vy }
+    const target = moving ? locomotionPose(context, speed) : POSES[name](context)
+    const pose = m.from && m.fade < 1 ? mixPose(m.from, target, smoothstep(m.fade, 0, 1)) : target
+    m.pose = pose
+    const squash = Math.sin(Math.PI * m.landing) * 0.13
     if (hips.current) {
       hips.current.position.y = pose.hipY
       hips.current.rotation.set(pose.lean, 0, pose.sway)
+      hips.current.scale.set(1 + squash * 0.5, 1 - squash, 1 + squash * 0.5)
     }
     head.current?.rotation.set(pose.headX, 0, pose.headZ)
     armL.current?.rotation.set(pose.armLX, 0, pose.armLZ)
     armR.current?.rotation.set(pose.armRX, 0, pose.armRZ)
-    legL.current?.rotation.set(pose.legLX, 0, 0)
-    legR.current?.rotation.set(pose.legRX, 0, 0)
+    if (legL.current && legR.current) {
+      // Oyoq egilgan tanaga emas, yerga nisbatan tebranadi.
+      legL.current.rotation.x = pose.legLX - pose.lean
+      legR.current.rotation.x = pose.legRX - pose.lean
+      legL.current.position.y = 0.23 + pose.legLY
+      legR.current.position.y = 0.23 + pose.legRY
+    }
     earL.current?.rotation.set(pose.ears, 0, 0)
     earR.current?.rotation.set(pose.ears, 0, 0)
     tailRef.current?.rotation.set(pose.tailX, pose.tailY, 0)

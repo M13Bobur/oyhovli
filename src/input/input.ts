@@ -6,6 +6,7 @@ import type { LookInput } from '../game/orbit'
 const stick: MoveInput = { x: 0, y: 0 }
 const keys = new Set<string>()
 const look: LookInput = { dx: 0, dy: 0, zoom: 1, active: false }
+const presses = { jump: false, action: false }
 const resetListeners = new Set<() => void>()
 
 const KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ShiftLeft', 'ShiftRight']
@@ -47,6 +48,19 @@ export function setLookActive(active: boolean): void {
   look.active = active
 }
 
+export type Press = keyof typeof presses
+
+export function press(name: Press): void {
+  presses[name] = true
+}
+
+/** Bosilgan bo'lsa bir marta `true` qaytaradi. */
+export function takePress(name: Press): boolean {
+  const pressed = presses[name]
+  presses[name] = false
+  return pressed
+}
+
 /** Yig'ilgan kamera harakatini oladi va hisobni noldan boshlaydi. */
 export function takeLook(): LookInput {
   const taken = { ...look }
@@ -60,6 +74,7 @@ export function resetInput(): void {
   keys.clear()
   takeLook()
   look.active = false
+  presses.jump = presses.action = false
   resetListeners.forEach((listener) => listener())
 }
 
@@ -79,10 +94,20 @@ export function attachInput(): () => void {
   }
 
   window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' && !isControl(e.target)) {
+      // Aks holda bo'sh joy tugmasi fokusdagi tugmani ham bosib yuboradi.
+      e.preventDefault()
+      if (!e.repeat) press('jump')
+      return
+    }
+    if (e.code === 'KeyE' && !e.repeat) press('action')
     if (e.ctrlKey || e.metaKey || e.altKey || !KEYS.includes(e.code)) return
     keys.add(e.code)
   }, { signal })
-  window.addEventListener('keyup', (e) => keys.delete(e.code), { signal })
+  window.addEventListener('keyup', (e) => {
+    if (e.code === 'Space' && !isControl(e.target)) e.preventDefault()
+    keys.delete(e.code)
+  }, { signal })
   window.addEventListener('blur', resetInput, { signal })
   window.addEventListener('pagehide', resetInput, { signal })
   document.addEventListener('visibilitychange', () => {

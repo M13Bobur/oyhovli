@@ -1,6 +1,5 @@
 import { create } from 'zustand'
 import { DEFAULT_CHARACTER, type CharacterId } from '../characters/registry'
-import type { AnimationName } from '../characters/types'
 import type { Motion } from '../game/movement'
 import { createOrbit } from '../game/orbit'
 import { SPAWN } from '../world/layout'
@@ -9,16 +8,23 @@ import { SPAWN } from '../world/layout'
 export const motion: Motion = { x: SPAWN.x, y: 0, z: SPAWN.z, vx: 0, vy: 0, vz: 0, heading: Math.PI }
 export const orbit = createOrbit(motion)
 
+export type Gesture = 'wave' | 'hug'
+
 interface PlayerState {
   characterId: CharacterId
-  action: AnimationName
+  /** Harakatsiz turgandagi imo-ishora. */
+  gesture: Gesture | null
+  sitting: boolean
   setCharacter(id: CharacterId): void
-  play(action: AnimationName): void
+  play(gesture: Gesture | null): void
+  setSitting(sitting: boolean): void
 }
 
 export const usePlayer = create<PlayerState>()((set) => ({
   characterId: DEFAULT_CHARACTER,
-  action: 'idle',
+  gesture: null,
+  sitting: false,
   setCharacter: (characterId) => set({ characterId }),
-  play: (action) => set({ action }),
+  play: (gesture) => set({ gesture }),
+  setSitting: (sitting) => set({ sitting }),
 }))

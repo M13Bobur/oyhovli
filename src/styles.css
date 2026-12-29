@@ -67,7 +67,7 @@ main { position: relative; height: 100dvh; }
   position: absolute;
   top: calc(env(safe-area-inset-top) + 10px);
   left: calc(env(safe-area-inset-left) + 10px);
-  right: calc(env(safe-area-inset-right) + 10px);
+  max-width: 55%;
   display: grid;
   gap: 6px;
   pointer-events: none;
@@ -85,15 +85,54 @@ main { position: relative; height: 100dvh; }
 }
 
 .slider {
+  background: var(--paper);
   display: flex;
   align-items: center;
   gap: 10px;
   min-height: 44px;
-  max-width: 360px;
+  width: min(360px, calc(100vw - 20px));
   pointer-events: auto;
 }
 
 .slider input { flex: 1; min-width: 0; height: 32px; accent-color: var(--accent); touch-action: none; }
+
+.top-buttons {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 10px);
+  right: calc(env(safe-area-inset-right) + 10px);
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.top-buttons button { display: grid; place-items: center; padding: 0; width: 48px; height: 48px; }
+
+.actions {
+  position: absolute;
+  right: calc(env(safe-area-inset-right) + 18px);
+  bottom: calc(env(safe-area-inset-bottom) + 18px);
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  pointer-events: none;
+}
+
+button.round {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgb(255 250 240 / 0.88);
+  font-size: 0.7rem;
+  touch-action: none;
+}
+
+button.round.jump { width: 84px; height: 84px; margin-bottom: 14px; }
 
 button {
   min-width: 44px;
@@ -107,7 +146,7 @@ button {
   font-size: 0.85rem;
   font-weight: 700;
   pointer-events: auto;
-  touch-action: manipulation;
+  touch-action: none;
   cursor: pointer;
 }
 

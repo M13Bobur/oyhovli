@@ -49,13 +49,17 @@ oyin/
       models/               Bunny.tsx, Fox.tsx (low-poly)
     world/
       layout.ts             devor, mebel, eshik, gul joylari (ma'lumot)
-      House.tsx, Yard.tsx, Garden.tsx, Fridge.tsx
+      House.tsx, Interior.tsx, Yard.tsx, Scenery.tsx, Sky.tsx
     game/                   React'siz sof mantiq, test qilinadi
-      navigation.ts         A* va yo'lni silliqlash
-      interpolation.ts      sherik harakati
-      growth.ts             gul bosqichi
-      hug.ts                quchoqlash holatlari
-    scene/                  GameCanvas, CameraRig, LocalPlayer, PartnerPlayer
+      movement.ts           tezlanish, sakrash
+      collision.ts          to'siqlar va kamera yo'li
+      orbit.ts              kamera
+      gait.ts, seat.ts      qadam uzunligi, o'tirish
+      snapshot.ts           sherikka yuboriladigan holat, 5 Hz
+      interpolation.ts      sherik harakati (3-bosqich)
+      growth.ts, hug.ts     gul bosqichi, quchoqlash (3-4-bosqich)
+    input/                  joystik, klaviatura va sichqoncha uchun umumiy kirish
+    scene/                  GameCanvas, CameraRig, LocalPlayer, PartnerPlayer (3-bosqich)
     net/                    supabase.ts, channel.ts, serverTime.ts, api.ts
     stores/                 session, player, partner, garden, letters
     ui/                     kirish, juftlik, HUD, xatlar, sozlamalar
@@ -63,11 +67,13 @@ oyin/
 
 ## 3. Asosiy yechimlar
 
-**Personajlar.** Registry yozuvi: `id`, nom kaliti, model komponenti (keyin GLB manzili), balandlik, animatsiyalar xaritasi. O'yin mantig'i faqat `idle, walk, sit, hug, wave` nomlarini biladi. Baza `character_id` ning faqat formatini tekshiradi, shuning uchun yangi personajga migratsiya kerak emas. Noma'lum id kelsa, standart personaj chiziladi.
+**Personajlar.** Registry yozuvi: `id`, nom kaliti, model komponenti (keyin GLB manzili), balandlik, animatsiyalar xaritasi. O'yin mantig'i faqat `idle, walk, run, jump, sit, hug, wave` nomlarini biladi. Baza `character_id` ning faqat formatini tekshiradi, shuning uchun yangi personajga migratsiya kerak emas. Noma'lum id kelsa, standart personaj chiziladi.
 
-**Yurish.** Xona va hovli yagona tekislikda. `layout.ts` dagi to'siqlardan 0.25 m katakli to'r quriladi, bosilgan joyga A* yo'l topadi, keyin yo'l silliqlanadi. To'siq ustiga bosilsa, eng yaqin bo'sh joyga boradi. Fizika yo'q.
+**Harakat.** Joystik kamera yo'nalishiga nisbatan boshqaradi: yurish, yugurish, sakrash. Tezlanish, sekinlashish va gravitatsiya bor. Personaj oddiy to'siqlar bo'ylab sirg'anadi, fizika dvigateli yo'q.
 
-**Kamera.** Yuqoridan qiya, burchagi o'zgarmas, personajni yumshoq kuzatadi. Tom yo'q, old devorlar past.
+**Kamera.** Uchinchi shaxs, yelkadan biroz yuqorida. 360° aylanadi, zoom qilinadi, devor va mebelga kirmaydi, xonada yaqinlashadi.
+
+**Uy.** To'liq devorlar, eshik, derazalar, shift va tom. Hovli uyni o'rab turadi, atrofida uzoq manzara va osmon.
 
 **Unumdorlik.** DPR 1–1.5. Soya o'rniga yerdagi yumshoq dog'. O't, panjara, gullar instancing bilan. Har kadrdagi pozitsiya React state'ga emas, ref'ga yoziladi. Maqsad: birinchi yuklanish 2 MB dan kam (talab 10 MB).
 
@@ -182,7 +188,7 @@ Funksiyalar `security definer`, `search_path` bo'sh, faqat `authenticated` uchun
 
 | Bosqich | Tayyor bo'ldi deganda |
 |---|---|
-| 1 | Telefonda xona va hovlida yurish mumkin, to'siqlar aylanib o'tiladi, 5 animatsiya ko'rinadi |
+| 1 | Telefonda joystik bilan yuriladi, yuguriladi, sakraladi; kamera devorga kirmaydi; 7 animatsiya ko'rinadi |
 | 2 | Ikki akkaunt kod yoki havola orqali juftlashadi, uchinchisi kira olmaydi, RLS testlari o'tadi, chiqish va o'chirish ishlaydi |
 | 3 | Ikki telefonda harakat silliq, onlayn holati to'g'ri, internet uzilib qaytsa ulanadi, quchoqlash ishlaydi |
 | 4 | Gul oflaynda ham o'sadi, xat sherikka yetadi, kunlar to'g'ri sanaladi |

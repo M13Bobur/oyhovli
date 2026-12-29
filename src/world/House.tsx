@@ -1,138 +1,211 @@
-import { DOOR, FURNITURE as F, HOUSE, WALL_HEIGHT as HEIGHT, WALLS, type Rect } from './layout'
-import { mergeParts, vertexColorMaterial, type Part } from './geometry'
+import { BufferGeometry, Float32BufferAttribute, MeshBasicMaterial, MeshLambertMaterial } from 'three'
+import {
+  CHIMNEY, DOOR, HOUSE, ROOF, WALL_HEIGHT as H, WALL_THICKNESS as T, WINDOWS, type WindowSpec,
+} from './layout'
+import { bakedMaterial, indoorShade, mergeParts, outdoorShade, vertexColorMaterial, wallShade, type Part } from './geometry'
 
 const C = {
-  wall: '#f8e6d6', wallSide: '#f3d9c7', trim: '#fffaf0', wood: '#cf9f72', woodDark: '#a97850',
-  planks: ['#ecd0a8', '#e6c599', '#efd6b2'],
-  pink: '#f3b1ac', pinkDark: '#e4918f', mint: '#a8d9c7', mintDark: '#7fbda8', lilac: '#c9b8e6',
-  lilacDark: '#ad99d3', cream: '#fff4e0', sky: '#bfe4f2', yellow: '#f8d98a', leaf: '#8fc07e',
+  inside: '#fdeadb', outside: '#fdeee0', trim: '#fffaf0', stone: '#d9cdbd', door: '#8fcdb8', doorDark: '#76b8a2',
+  roof: ['#e39a86', '#dd9180', '#e8a390'], ridge: '#cf8272', wood: '#cf9f72', brick: '#dba58f',
+  yellow: '#f8d98a', pink: '#f59f97', leaf: '#8fc07e',
 }
 
-function wall(r: Rect, height: number, color: string): Part[] {
-  return [
-    { shape: 'box', size: [r.w, height, r.d], at: [r.x, height / 2, r.z], color },
-    { shape: 'box', size: [r.w + 0.06, 0.09, r.d + 0.06], at: [r.x, height, r.z], color: C.trim },
+type Side = WindowSpec['side']
+const SIDES: readonly Side[] = ['front', 'back', 'left', 'right']
+const alongX = (side: Side) => side === 'front' || side === 'back'
+
+/** Devor koordinatasi: `u` devor bo'ylab, `out` ichki yuzadan tashqariga. */
+function onWall(side: Side, u: number, y: number, out: number): [number, number, number] {
+  switch (side) {
+    case 'front': return [u, y, HOUSE.maxZ + out]
+    case 'back': return [u, y, HOUSE.minZ - out]
+    case 'left': return [HOUSE.minX - out, y, u]
+    case 'right': return [HOUSE.maxX + out, y, u]
+  }
+}
+
+const sized = (side: Side, du: number, dy: number, dout: number): [number, number, number] =>
+  alongX(side) ? [du, dy, dout] : [dout, dy, du]
+
+interface Opening {
+  at: number
+  width: number
+  bottom: number
+  top: number
+}
+
+const openings = (side: Side): Opening[] => {
+  const list: Opening[] = WINDOWS.filter((w) => w.side === side)
+  if (side === 'front') list.push({ at: DOOR.x, width: DOOR.width, bottom: 0, top: DOOR.height })
+  return list.sort((a, b) => a.at - b.at)
+}
+
+/** Teshiklari bor devor: ichki va tashqi yuzasi alohida qatlam. */
+function wallLayer(side: Side, layer: 'inside' | 'outside'): Part[] {
+  const extra = layer === 'outside' || !alongX(side) ? (alongX(side) ? T : 0) : 0
+  const from = (alongX(side) ? HOUSE.minX : HOUSE.minZ) - extra
+  const to = (alongX(side) ? HOUSE.maxX : HOUSE.maxZ) + extra
+  const out = layer === 'inside' ? T / 4 : (T * 3) / 4
+  const piece = (u0: number, u1: number, y0: number, y1: number): Part => ({
+    shape: 'block',
+    size: sized(side, u1 - u0, y1 - y0, T / 2),
+    at: onWall(side, (u0 + u1) / 2, (y0 + y1) / 2, out),
+    color: C[layer],
+  })
+  const parts: Part[] = []
+  let u = from
+  for (const o of openings(side)) {
+    const left = o.at - o.width / 2
+    const right = o.at + o.width / 2
+    parts.push(piece(u, left, 0, H), piece(left, right, o.top, H))
+    if (o.bottom > 0) parts.push(piece(left, right, 0, o.bottom))
+    u = right
+  }
+  parts.push(piece(u, to, 0, H))
+  return parts
+}
+
+/** Devor pastidagi taxta (ichkarida) yoki tosh poydevor (tashqarida), eshik joyi ochiq. */
+function skirting(side: Side, height: number, thickness: number, out: number, extra: number, color: string): Part[] {
+  const from = (alongX(side) ? HOUSE.minX : HOUSE.minZ) - extra
+  const to = (alongX(side) ? HOUSE.maxX : HOUSE.maxZ) + extra
+  const spans = side === 'front'
+    ? [[from, DOOR.x - DOOR.width / 2 - 0.08], [DOOR.x + DOOR.width / 2 + 0.08, to]] as const
+    : [[from, to]] as const
+  return spans.map(([a, b]): Part => ({
+    shape: 'block', size: sized(side, b - a, height, thickness), at: onWall(side, (a + b) / 2, height / 2, out), color,
+  }))
+}
+
+function frame(side: Side, o: Opening): Part[] {
+  const bar = 0.09
+  const depth = T + 0.07
+  const midY = (o.bottom + o.top) / 2
+  const part = (u: number, y: number, du: number, dy: number, dout = depth): Part => ({
+    shape: 'box', size: sized(side, du, dy, dout), at: onWall(side, u, y, T / 2), color: C.trim,
+  })
+  const parts = [
+    part(o.at - o.width / 2, midY, bar, o.top - o.bottom + bar),
+    part(o.at + o.width / 2, midY, bar, o.top - o.bottom + bar),
+    part(o.at, o.top, o.width + bar, bar),
   ]
+  if (o.bottom > 0) {
+    parts.push(
+      part(o.at, o.bottom, o.width + 0.2, bar, depth + 0.08),
+      part(o.at, midY, 0.05, o.top - o.bottom, 0.06),
+      part(o.at, midY, o.width, 0.05, 0.06),
+    )
+  }
+  return parts
 }
 
-function legs(r: Rect, height: number, color: string): Part[] {
-  return [-1, 1].flatMap((sx) =>
-    [-1, 1].map((sz): Part => ({
-      shape: 'tube',
-      size: [0.08, height, 0.08],
-      at: [r.x + sx * (r.w / 2 - 0.09), height / 2, r.z + sz * (r.d / 2 - 0.09)],
-      color,
-    })),
-  )
-}
+const midZ = (HOUSE.minZ + HOUSE.maxZ) / 2
+const halfDepth = (HOUSE.maxZ - HOUSE.minZ) / 2 + T
+const slope = Math.atan(ROOF.rise / halfDepth)
+const roofWidth = HOUSE.maxX - HOUSE.minX + 2 * (T + ROOF.overhang)
+const ROWS = 9
+const rowLength = (halfDepth + ROOF.overhang) / Math.cos(slope) / ROWS
 
-function stool(r: Rect, color: string): Part[] {
-  return [
-    ...legs(r, 0.38, C.woodDark),
-    { shape: 'tube', size: [r.w, 0.12, r.d], at: [r.x, 0.42, r.z], color },
-  ]
-}
+const tiles: Part[] = [-1, 1].flatMap((s) =>
+  Array.from({ length: ROWS }, (_, i): Part => {
+    const along = (i + 0.5) * rowLength
+    return {
+      shape: 'block',
+      size: [roofWidth, 0.1, rowLength + 0.07],
+      at: [0, H + ROOF.rise - along * Math.sin(slope) + 0.07, midZ + s * along * Math.cos(slope)],
+      // Har qator biroz ko'tarilgan: cherepitsa zinasi ko'rinadi.
+      rot: [s * (slope - 0.05), 0, 0],
+      color: C.roof[i % 3] ?? C.ridge,
+      shade: 1,
+    }
+  }),
+)
 
-function windowParts(x: number): Part[] {
-  const z = HOUSE.minZ + 0.02
-  return [
-    { shape: 'box', size: [1.5, 1.05, 0.1], at: [x, 1.4, z], color: C.trim },
-    { shape: 'box', size: [1.3, 0.85, 0.1], at: [x, 1.4, z + 0.02], color: C.sky },
-    { shape: 'box', size: [0.06, 0.85, 0.12], at: [x, 1.4, z + 0.03], color: C.trim },
-    { shape: 'box', size: [1.3, 0.06, 0.12], at: [x, 1.4, z + 0.03], color: C.trim },
-    { shape: 'box', size: [0.26, 1.15, 0.14], at: [x - 0.72, 1.38, z + 0.07], color: C.pink },
-    { shape: 'box', size: [0.26, 1.15, 0.14], at: [x + 0.72, 1.38, z + 0.07], color: C.pink },
-    { shape: 'box', size: [1.65, 0.08, 0.26], at: [x, 0.84, z + 0.08], color: C.wood },
-  ]
-}
+const doorLeft = DOOR.x - DOOR.width / 2
+const doorRight = DOOR.x + DOOR.width / 2
 
-const PLANKS = 14
-const plankWidth = (HOUSE.maxX - HOUSE.minX) / PLANKS
-const floor = Array.from({ length: PLANKS }, (_, i): Part => ({
-  shape: 'box',
-  size: [plankWidth - 0.015, 0.1, HOUSE.maxZ - HOUSE.minZ],
-  at: [HOUSE.minX + (i + 0.5) * plankWidth, -0.045, (HOUSE.minZ + HOUSE.maxZ) / 2],
-  color: C.planks[(i * 2) % 3] ?? C.cream,
-}))
+const outside = mergeParts([
+  ...SIDES.flatMap((side) => wallLayer(side, 'outside')),
+  { shape: 'gable', size: [HOUSE.maxX - HOUSE.minX + 2 * T, ROOF.rise, 2 * halfDepth], at: [0, H, midZ], color: C.outside },
+], wallShade)
 
-const parts: Part[] = [
-  ...floor,
-  ...wall(WALLS.back, HEIGHT.back, C.wall),
-  ...wall(WALLS.left, HEIGHT.left, C.wallSide),
-  ...wall(WALLS.right, HEIGHT.right, C.wallSide),
-  ...wall(WALLS.frontLeft, HEIGHT.front, C.wall),
-  ...wall(WALLS.frontRight, HEIGHT.front, C.wall),
-  // Eshik oldi
-  { shape: 'box', size: [DOOR.width - 0.1, 0.04, 0.5], at: [DOOR.x, 0.005, 0.12], color: C.wood },
-  { shape: 'tube', size: [0.2, 0.95, 0.2], at: [DOOR.x - DOOR.width / 2, 0.47, -0.1], color: C.trim },
-  { shape: 'tube', size: [0.2, 0.95, 0.2], at: [DOOR.x + DOOR.width / 2, 0.47, -0.1], color: C.trim },
-  { shape: 'ball', size: [0.27, 0.27, 0.27], at: [DOOR.x - DOOR.width / 2, 1.02, -0.1], color: C.yellow },
-  { shape: 'ball', size: [0.27, 0.27, 0.27], at: [DOOR.x + DOOR.width / 2, 1.02, -0.1], color: C.yellow },
-  ...windowParts(-2.75),
-  ...windowParts(0.9),
-  // Gilam
-  { shape: 'disc', size: [3.1, 1, 3.1], at: [-0.75, 0.012, -2.5], color: C.lilac },
-  { shape: 'disc', size: [2.6, 1, 2.6], at: [-0.75, 0.018, -2.5], color: C.cream },
-  { shape: 'disc', size: [1.7, 1, 1.7], at: [-0.75, 0.024, -2.5], color: C.lilac },
-  // Karavot
-  { shape: 'box', size: [F.bed.w, 0.3, F.bed.d], at: [F.bed.x, 0.2, F.bed.z], color: C.wood },
-  { shape: 'box', size: [F.bed.w, 0.95, 0.14], at: [F.bed.x, 0.5, F.bed.z - F.bed.d / 2 + 0.07], color: C.woodDark },
-  { shape: 'box', size: [F.bed.w - 0.12, 0.24, F.bed.d - 0.2], at: [F.bed.x, 0.42, F.bed.z + 0.04], color: C.cream },
-  { shape: 'box', size: [F.bed.w - 0.04, 0.22, 1.5], at: [F.bed.x, 0.47, F.bed.z + 0.42], color: C.pink },
-  { shape: 'box', size: [F.bed.w - 0.02, 0.24, 0.26], at: [F.bed.x, 0.48, F.bed.z - 0.3], color: C.pinkDark },
-  { shape: 'box', size: [0.75, 0.2, 0.46], at: [F.bed.x - 0.42, 0.62, F.bed.z - 0.78], color: C.trim, rot: [0.25, 0, 0] },
-  { shape: 'box', size: [0.75, 0.2, 0.46], at: [F.bed.x + 0.42, 0.62, F.bed.z - 0.78], color: C.trim, rot: [0.25, 0, 0] },
-  // Tumba va chiroq
-  { shape: 'box', size: [F.nightstand.w, 0.5, F.nightstand.d], at: [F.nightstand.x, 0.25, F.nightstand.z], color: C.wood },
-  { shape: 'box', size: [0.4, 0.14, 0.05], at: [F.nightstand.x, 0.32, F.nightstand.z + 0.3], color: C.cream },
-  { shape: 'tube', size: [0.07, 0.3, 0.07], at: [F.nightstand.x, 0.63, F.nightstand.z], color: C.woodDark },
-  { shape: 'cone', size: [0.42, 0.34, 0.42], at: [F.nightstand.x, 0.9, F.nightstand.z], color: C.yellow },
-  // Oshxona
-  { shape: 'box', size: [F.counter.w, 0.72, F.counter.d], at: [F.counter.x, 0.36, F.counter.z], color: C.cream },
-  { shape: 'box', size: [F.counter.w + 0.06, 0.1, F.counter.d + 0.06], at: [F.counter.x, 0.77, F.counter.z], color: C.wood },
-  ...[-0.48, 0.48].map((dx): Part => ({
-    shape: 'box', size: [0.8, 0.5, 0.05], at: [F.counter.x + dx, 0.37, F.counter.z + 0.38], color: C.mint,
-  })),
-  { shape: 'tube', size: [0.3, 0.2, 0.3], at: [F.counter.x - 0.5, 0.91, F.counter.z], color: C.pinkDark },
-  { shape: 'ball', size: [0.09, 0.09, 0.09], at: [F.counter.x - 0.5, 1.04, F.counter.z], color: C.cream },
-  { shape: 'tube', size: [0.14, 0.16, 0.14], at: [F.counter.x + 0.35, 0.89, F.counter.z + 0.1], color: C.lilac },
-  { shape: 'tube', size: [0.14, 0.16, 0.14], at: [F.counter.x + 0.58, 0.89, F.counter.z + 0.02], color: C.yellow },
-  // Muzlatgich
-  { shape: 'box', size: [F.fridge.w, 1.65, F.fridge.d - 0.08], at: [F.fridge.x, 0.85, F.fridge.z - 0.04], color: C.mintDark },
-  { shape: 'box', size: [F.fridge.w - 0.02, 0.98, 0.12], at: [F.fridge.x, 0.55, F.fridge.z + 0.38], color: C.mint },
-  { shape: 'box', size: [F.fridge.w - 0.02, 0.56, 0.12], at: [F.fridge.x, 1.36, F.fridge.z + 0.38], color: C.mint },
-  { shape: 'box', size: [0.06, 0.36, 0.07], at: [F.fridge.x - 0.34, 0.78, F.fridge.z + 0.47], color: C.trim },
-  { shape: 'box', size: [0.06, 0.26, 0.07], at: [F.fridge.x - 0.34, 1.3, F.fridge.z + 0.47], color: C.trim },
-  // Stol
-  { shape: 'tube', size: [0.16, 0.6, 0.16], at: [F.table.x, 0.3, F.table.z], color: C.woodDark },
-  { shape: 'tube', size: [0.62, 0.07, 0.62], at: [F.table.x, 0.04, F.table.z], color: C.woodDark },
-  { shape: 'tube', size: [F.table.w, 0.1, F.table.d], at: [F.table.x, 0.63, F.table.z], color: C.wood },
-  { shape: 'tube', size: [0.18, 0.24, 0.18], at: [F.table.x, 0.79, F.table.z], color: C.sky },
-  { shape: 'ball', size: [0.22, 0.2, 0.22], at: [F.table.x - 0.06, 1, F.table.z], color: C.pinkDark },
-  { shape: 'ball', size: [0.2, 0.18, 0.2], at: [F.table.x + 0.1, 0.97, F.table.z + 0.05], color: C.yellow },
-  ...stool(F.stoolLeft, C.pink),
-  ...stool(F.stoolRight, C.lilac),
-  // Divan
-  { shape: 'box', size: [F.sofa.w, 0.36, F.sofa.d], at: [F.sofa.x, 0.24, F.sofa.z], color: C.lilacDark },
-  { shape: 'box', size: [0.3, 0.8, F.sofa.d], at: [F.sofa.x - F.sofa.w / 2 + 0.15, 0.46, F.sofa.z], color: C.lilacDark },
+const details = mergeParts([
+  ...SIDES.flatMap((side) => skirting(side, 0.24, 0.08, T, T + 0.04, C.stone)),
+  ...SIDES.flatMap((side) => openings(side).flatMap((o) => frame(side, o))),
+  ...tiles,
+  { shape: 'tube', size: [0.3, roofWidth + 0.04, 0.3], at: [0, H + ROOF.rise + 0.05, midZ], rot: [0, 0, Math.PI / 2], color: C.ridge },
+  { shape: 'box', size: [0.75, 2.2, 0.75], at: [CHIMNEY.x, CHIMNEY.top - 1.1, CHIMNEY.z], color: C.brick },
+  { shape: 'box', size: [0.85, 0.16, 0.85], at: [CHIMNEY.x, CHIMNEY.top, CHIMNEY.z], color: C.trim },
+  // Dumaloq cherdak derazasi
   ...[-1, 1].flatMap((s): Part[] => [
-    { shape: 'box', size: [F.sofa.w, 0.54, 0.24], at: [F.sofa.x, 0.33, F.sofa.z + s * (F.sofa.d / 2 - 0.12)], color: C.lilacDark },
-    { shape: 'box', size: [0.64, 0.17, 0.78], at: [F.sofa.x + 0.14, 0.48, F.sofa.z + s * 0.4], color: C.lilac },
-    { shape: 'box', size: [0.16, 0.38, 0.4], at: [F.sofa.x + 0.02, 0.72, F.sofa.z + s * 0.45], color: s < 0 ? C.yellow : C.pink, rot: [0, 0, 0.3] },
+    { shape: 'tube', size: [0.95, 0.08, 0.95], at: [s * (HOUSE.maxX + T), H + 0.85, midZ], rot: [0, 0, Math.PI / 2], color: C.trim },
+    { shape: 'tube', size: [0.75, 0.1, 0.75], at: [s * (HOUSE.maxX + T), H + 0.85, midZ], rot: [0, 0, Math.PI / 2], color: '#bfe0ee' },
   ]),
-  // Gultuvak
-  { shape: 'tube', size: [0.42, 0.38, 0.42], at: [F.plant.x, 0.19, F.plant.z], color: C.pinkDark },
-  { shape: 'ball', size: [0.62, 0.5, 0.62], at: [F.plant.x, 0.6, F.plant.z], color: C.leaf },
-  { shape: 'ball', size: [0.4, 0.42, 0.4], at: [F.plant.x + 0.08, 0.92, F.plant.z], color: C.leaf },
-  // Chap devordagi rasmlar
-  { shape: 'box', size: [0.06, 0.56, 0.7], at: [HOUSE.minX + 0.03, 1.5, -2.4], color: C.wood },
-  { shape: 'box', size: [0.08, 0.42, 0.56], at: [HOUSE.minX + 0.035, 1.5, -2.4], color: C.mint },
-  { shape: 'box', size: [0.06, 0.42, 0.42], at: [HOUSE.minX + 0.03, 1.55, -1.5], color: C.wood },
-  { shape: 'box', size: [0.08, 0.3, 0.3], at: [HOUSE.minX + 0.035, 1.55, -1.5], color: C.yellow },
-]
+  // Ochiq eshik ichkarida, devorga yopishib turadi
+  { shape: 'box', size: [1.5, 2.12, 0.07], at: [doorRight + 0.8, 1.08, -0.07], color: C.door },
+  { shape: 'box', size: [1.1, 0.75, 0.04], at: [doorRight + 0.8, 1.6, -0.11], color: C.doorDark },
+  { shape: 'box', size: [1.1, 0.75, 0.04], at: [doorRight + 0.8, 0.62, -0.11], color: C.doorDark },
+  { shape: 'ball', size: [0.1, 0.1, 0.1], at: [doorRight + 1.42, 1.08, -0.14], color: C.yellow },
+  // Ostona va eshik chiroqlari
+  { shape: 'block', size: [DOOR.width, 0.04, T + 0.1], at: [DOOR.x, 0.002, T / 2], color: C.wood },
+  { shape: 'box', size: [DOOR.width + 0.5, 0.05, 0.55], at: [DOOR.x, 0, 0.52], color: C.stone },
+  ...[doorLeft - 0.35, doorRight + 0.35].map((x): Part => ({
+    shape: 'ball', size: [0.17, 0.22, 0.17], at: [x, 1.85, T + 0.07], color: '#fff0bd', shade: 1.2,
+  })),
+  // Old derazalar tagidagi gullar
+  ...WINDOWS.filter((w) => w.side === 'front').flatMap((w): Part[] => [
+    { shape: 'box', size: [w.width + 0.1, 0.18, 0.15], at: [w.at, w.bottom - 0.16, T + 0.08], color: C.wood },
+    ...Array.from({ length: 8 }, (_, i): Part => ({
+      shape: 'blob',
+      size: [0.2, 0.18, 0.16],
+      at: [w.at - w.width / 2 + 0.12 + i * ((w.width - 0.24) / 7), w.bottom - 0.03 + (i % 2) * 0.04, T + 0.08],
+      color: [C.pink, C.leaf, C.yellow, C.leaf][i % 4] ?? C.leaf,
+    })),
+  ]),
+], outdoorShade)
 
-const geometry = mergeParts(parts)
+const inside = mergeParts([
+  ...SIDES.flatMap((side) => wallLayer(side, 'inside')),
+  ...SIDES.flatMap((side) => skirting(side, 0.14, 0.05, -0.02, 0, C.trim)),
+], indoorShade)
+
+const glass = mergeParts(
+  WINDOWS.map((w): Part => ({
+    shape: 'block',
+    size: sized(w.side, w.width, w.top - w.bottom, 0.02),
+    at: onWall(w.side, w.at, (w.bottom + w.top) / 2, T / 2),
+    color: '#d8f0f8',
+  })),
+)
+const glassMaterial = new MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.22, depthWrite: false })
+
+/** Quyosh nuri (GameCanvas'dagi yo'nalish bilan bir xil) deraza va eshikdan polga tushgan joy. */
+function sunPatches(): BufferGeometry {
+  const shiftX = 5 / 9
+  const shiftZ = -6 / 9
+  const vertices = openings('front').flatMap((o) => {
+    const corner = (u: number, y: number) => [u + y * shiftX, 0.028, HOUSE.maxZ + y * shiftZ]
+    const a = corner(o.at - o.width / 2, o.bottom)
+    const b = corner(o.at + o.width / 2, o.bottom)
+    const c = corner(o.at + o.width / 2, o.top)
+    const d = corner(o.at - o.width / 2, o.top)
+    return [...a, ...b, ...c, ...a, ...c, ...d]
+  })
+  const geometry = new BufferGeometry()
+  geometry.setAttribute('position', new Float32BufferAttribute(vertices, 3))
+  return geometry
+}
+const patches = sunPatches()
+const patchMaterial = new MeshBasicMaterial({ color: '#fff6cf', transparent: true, opacity: 0.42, depthWrite: false })
 
 export function House() {
-  return <mesh geometry={geometry} material={vertexColorMaterial} />
+  return (
+    <>
+      <mesh geometry={outside} material={vertexColorMaterial} />
+      <mesh geometry={details} material={vertexColorMaterial} />
+      <mesh geometry={inside} material={bakedMaterial} />
+      <mesh geometry={patches} material={patchMaterial} renderOrder={1} />
+      <mesh geometry={glass} material={glassMaterial} renderOrder={6} />
+    </>
+  )
 }

@@ -5,6 +5,9 @@ import { NoToneMapping } from 'three'
 import { GAME } from '../config/game'
 import { uz } from '../texts/uz'
 import { House } from '../world/House'
+import { Interior } from '../world/Interior'
+import { Scenery } from '../world/Scenery'
+import { HORIZON, Sky, SUN } from '../world/Sky'
 import { Yard } from '../world/Yard'
 import { CameraRig } from './CameraRig'
 import { LocalPlayer } from './LocalPlayer'
@@ -18,12 +21,16 @@ export function GameCanvas() {
       gl={{ antialias: true, powerPreference: 'high-performance', toneMapping: NoToneMapping }}
       fallback={<p className="no-webgl">{uz.noWebgl}</p>}
     >
-      <color attach="background" args={['#cfe8f2']} />
-      <hemisphereLight args={['#fff6ea', '#e2cdb4', 2.1]} />
-      <directionalLight position={[-5, 9, 6]} intensity={1.7} color="#ffe9cc" />
+      <color attach="background" args={[HORIZON]} />
+      <fog attach="fog" args={[HORIZON, 32, 135]} />
+      <hemisphereLight args={['#f3f8ff', '#e6dcc4', 2.35]} />
+      <directionalLight position={SUN} intensity={1.9} color="#ffe6c4" />
       <PerformanceMonitor onDecline={() => setDpr(GAME.minDpr)} />
+      <Sky />
+      <Scenery />
       <Yard />
       <House />
+      <Interior />
       <LocalPlayer />
       <CameraRig />
     </Canvas>

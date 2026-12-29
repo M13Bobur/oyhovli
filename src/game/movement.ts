@@ -28,6 +28,8 @@ export function speedFor(push: number): number {
   return MOVE.walkSpeed + (MOVE.runSpeed - MOVE.walkSpeed) * t
 }
 
+export const isGrounded = (m: Motion): boolean => m.y === 0 && m.vy === 0
+
 export const horizontalSpeed = (m: Motion): number => Math.hypot(m.vx, m.vz)
 
 export function stepMotion(
@@ -36,7 +38,9 @@ export function stepMotion(
   cameraYaw: number,
   dt: number,
   colliders: readonly Rect[],
+  jump = false,
 ): void {
+  if (jump && isGrounded(m)) m.vy = MOVE.jumpSpeed
   const push = Math.min(1, Math.hypot(input.x, input.y))
   const speed = speedFor(push)
   let targetX = 0
@@ -47,7 +51,8 @@ export function stepMotion(
     targetX = ((cos * input.x - sin * input.y) / push) * speed
     targetZ = ((-sin * input.x - cos * input.y) / push) * speed
   }
-  const rate = speed > 0 ? MOVE.acceleration : MOVE.deceleration
+  const grip = isGrounded(m) ? 1 : MOVE.airControl
+  const rate = (speed > 0 ? MOVE.acceleration : MOVE.deceleration) * grip
 
   // Tezlik formulasi aniq integrallanadi, natija FPS'ga bog'liq emas.
   const steps = Math.max(1, Math.ceil(dt / MOVE.maxStep - 1e-6))
@@ -73,6 +78,6 @@ export function stepMotion(
       m.vy = 0
     }
   }
-  if (speed === 0 && horizontalSpeed(m) < 0.02) m.vx = m.vz = 0
-  if (speed > 0) m.heading = turnTowards(m.heading, Math.atan2(targetX, targetZ), MOVE.turnSharpness * dt)
+  if (speed === 0 && isGrounded(m) && horizontalSpeed(m) < 0.02) m.vx = m.vz = 0
+  if (speed > 0) m.heading = turnTowards(m.heading, Math.atan2(targetX, targetZ), MOVE.turnSharpness * grip * dt)
 }

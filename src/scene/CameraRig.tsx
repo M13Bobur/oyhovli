@@ -18,7 +18,7 @@ export function CameraRig() {
     if (!(camera instanceof PerspectiveCamera)) return
     camera.fov = portrait ? CAMERA.fovPortrait : CAMERA.fovLandscape
     camera.near = 0.1
-    camera.far = 120
+    camera.far = 260
     camera.updateProjectionMatrix()
   }, [camera, portrait])
 

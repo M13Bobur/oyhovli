@@ -6,14 +6,21 @@ export const uz = {
     bunny: 'Quyoncha',
     fox: 'Tulkicha',
   },
-  animations: {
-    idle: 'Tinch',
-    walk: 'Yurish',
-    sit: "O'tirish",
-    hug: 'Quchoq',
+  gestures: {
     wave: 'Salom',
+    hug: 'Quchoq',
+  },
+  actions: {
+    jump: 'Sakrash',
+    sit: "O'tirish",
+    stand: 'Turish',
+  },
+  screen: {
+    fullscreen: "To'liq ekran",
+    exitFullscreen: "To'liq ekrandan chiqish",
   },
   settings: {
+    title: 'Sozlamalar',
     sensitivity: 'Kamera sezgirligi',
   },
   testPanel: {

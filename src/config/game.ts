@@ -3,6 +3,12 @@ export const GAME = {
   maxDpr: 1.5,
 } as const
 
+/** Model birligidan metrga: personaj bo'yi. */
+export const CHARACTER_SCALE = 1.15
+
+/** Sherikka holat yuborish chastotasi, sekundiga. */
+export const SYNC = { rate: 5 } as const
+
 export const MOVE = {
   walkSpeed: 1.6,
   runSpeed: 3.8,
@@ -13,6 +19,10 @@ export const MOVE = {
   deceleration: 13,
   turnSharpness: 11,
   gravity: 18,
+  /** Taxminan 0.69 m balandlik. */
+  jumpSpeed: 5,
+  /** Havoda yo'nalishni o'zgartirish sustroq. */
+  airControl: 0.3,
   radius: 0.3,
   /** Bitta hisob qadami, soniya. Radiusdan ancha kichik siljish beradi. */
   maxStep: 1 / 60,

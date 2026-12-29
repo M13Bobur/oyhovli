@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { CHARACTER_IDS, getCharacter } from '../characters/registry'
-import { ANIMATION_NAMES } from '../characters/types'
-import { usePlayer } from '../stores/player'
-import { SENSITIVITY, useSettings } from '../stores/settings'
+import { usePlayer, type Gesture } from '../stores/player'
 import { uz } from '../texts/uz'
+
+const GESTURES: readonly Gesture[] = ['wave', 'hug']
 
 function Fps() {
   const [fps, setFps] = useState(0)
@@ -27,8 +27,7 @@ function Fps() {
 /** Vaqtinchalik, 1-bosqich uchun. Personaj tanlash 2-bosqichda ro'yxatdan o'tishga ko'chadi. */
 export function TestPanel() {
   const [open, setOpen] = useState(false)
-  const { characterId, action, setCharacter, play } = usePlayer()
-  const { sensitivity, setSensitivity } = useSettings()
+  const { characterId, gesture, setCharacter, play } = usePlayer()
   return (
     <section className="panel" aria-label={uz.testPanel.label}>
       <div className="row">
@@ -47,24 +46,12 @@ export function TestPanel() {
             ))}
           </div>
           <div className="row" role="group" aria-label={uz.testPanel.animation}>
-            {ANIMATION_NAMES.map((name) => (
-              <button key={name} type="button" aria-pressed={name === action} onClick={() => play(name)}>
-                {uz.animations[name]}
+            {GESTURES.map((name) => (
+              <button key={name} type="button" aria-pressed={name === gesture} onClick={() => play(name)}>
+                {uz.gestures[name]}
               </button>
             ))}
           </div>
-          <label className="slider">
-            {uz.settings.sensitivity}
-            <input
-              type="range"
-              min={SENSITIVITY.min}
-              max={SENSITIVITY.max}
-              step={SENSITIVITY.step}
-              value={sensitivity}
-              onChange={(e) => setSensitivity(e.target.valueAsNumber)}
-            />
-            <span>{sensitivity.toFixed(1)}</span>
-          </label>
         </>
       )}
     </section>

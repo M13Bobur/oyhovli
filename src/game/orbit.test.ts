@@ -60,13 +60,13 @@ describe('kamera', () => {
     const m: Motion = { ...SPAWN, y: 0, vx: 0, vy: 0, vz: 0, heading: Math.PI }
     const o = createOrbit(m)
     let input = { x: 0, y: 1 }
-    for (let i = 0; i < 40000; i++) {
+    for (let i = 0; i < 60000; i++) {
       if (i % 25 === 0) {
         const a = random() * Math.PI * 2
         input = { x: Math.cos(a), y: Math.sin(a) }
       }
       const dt = i % 3 === 0 ? 1 / 15 : 1 / 60
-      stepMotion(m, input, o.yaw, dt, OBSTACLES)
+      stepMotion(m, input, o.yaw, dt, OBSTACLES, random() < 0.02)
       const look = { dx: (random() - 0.5) * 60, dy: (random() - 0.5) * 60, zoom: 0.9 + random() * 0.21, active: true }
       const p = stepOrbit(o, look, 1, { ...m, speed: horizontalSpeed(m), indoors: isIndoors(m.x, m.z) }, dt, CAMERA_BLOCKERS)
       expect(p.y).toBeGreaterThan(CAMERA.minHeight - 1e-6)

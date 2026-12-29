@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { MOVE } from '../config/game'
-import { FURNITURE, HOUSE, OBSTACLES, SPAWN, YARD, YARD_ITEMS, type Rect } from '../world/layout'
+import { CHARACTER_SCALE, MOVE } from '../config/game'
+import { FURNITURE, HOUSE, OBSTACLES, SEATS, SPAWN, TREES, YARD, YARD_ITEMS, type Rect } from '../world/layout'
 import { turnTowards } from './angles'
-import { horizontalSpeed, speedFor, stepMotion, type Motion } from './movement'
+import { LEG, phaseStep, swingAngle } from './gait'
+import { glideTo, nearestSeat } from './seat'
+import { createSnapshotFeed, type PlayerSnapshot } from './snapshot'
+import { horizontalSpeed, isGrounded, speedFor, stepMotion, type Motion } from './movement'
 
 const at = (x: number, z: number): Motion => ({ x, y: 0, z, vx: 0, vy: 0, vz: 0, heading: 0 })
 const forward = { x: 0, y: 1 }
@@ -63,6 +66,67 @@ describe('tezlik', () => {
   })
 })
 
+describe('sakrash', () => {
+  it('FPS qanday bo\'lsa ham bir xil balandlikka chiqadi va qaytib tushadi', () => {
+    const peaks = [20, 30, 60, 144].map((fps) => {
+      const m = at(0, 0)
+      let peak = 0
+      stepMotion(m, still, 0, 1 / fps, [], true)
+      expect(isGrounded(m)).toBe(false)
+      for (let i = 0; i < fps; i++) {
+        peak = Math.max(peak, m.y)
+        stepMotion(m, still, 0, 1 / fps, [])
+      }
+      expect(isGrounded(m)).toBe(true)
+      return peak
+    })
+    for (const peak of peaks) expect(Math.abs(peak - 0.69)).toBeLessThan(0.03)
+  })
+
+  it('havoda ikkinchi marta sakramaydi', () => {
+    const m = at(0, 0)
+    stepMotion(m, still, 0, 0.1, [], true)
+    const before = m.vy
+    stepMotion(m, still, 0, 0.01, [], true)
+    expect(m.vy).toBeLessThan(before)
+  })
+})
+
+describe('o\'rindiqlar', () => {
+  it('har biriga yetib o\'tirib, bo\'sh joyga turish mumkin', () => {
+    for (const seat of SEATS) {
+      const m = at(seat.exitX, seat.exitZ)
+      for (const o of OBSTACLES) expect(gap(m, o)).toBeGreaterThanOrEqual(MOVE.radius - 1e-9)
+      expect(nearestSeat(m, SEATS)).toBe(seat)
+      let frames = 0
+      while (!glideTo(m, seat.x, seat.y, seat.z, seat.heading, 1 / 30)) expect(frames++).toBeLessThan(30)
+      expect(m).toMatchObject({ x: seat.x, y: seat.y, z: seat.z })
+    }
+  })
+})
+
+it('tayanch oyoq yerda sirpanmaydi', () => {
+  for (const speed of [0.6, MOVE.walkSpeed, MOVE.runSpeed]) {
+    const dt = 1e-4
+    const angle = swingAngle(speed) * Math.sin(phaseStep(speed, dt))
+    const footSpeed = (LEG * CHARACTER_SCALE * Math.sin(angle)) / dt
+    expect(footSpeed).toBeCloseTo(speed, 2)
+  }
+})
+
+it('holat sekundiga ko\'pi bilan 5 marta va faqat o\'zgarganda tarqaladi', () => {
+  const feed = createSnapshotFeed(5)
+  const got: PlayerSnapshot[] = []
+  feed.subscribe((s) => got.push(s))
+  const state: PlayerSnapshot = { x: 0, y: 0, z: 0, heading: 7, speed: 1, animation: 'walk' }
+  for (let i = 0; i < 60; i++) feed.update(1 / 60, { ...state, x: i / 10 })
+  expect(got).toHaveLength(5)
+  expect(Math.abs(got[0]!.heading)).toBeLessThanOrEqual(3.15)
+  for (let i = 0; i < 120; i++) feed.update(1 / 60, { ...state, x: 9, speed: 0, animation: 'idle' })
+  expect(got).toHaveLength(6)
+  expect(got.at(-1)).toMatchObject({ x: 9, animation: 'idle' })
+})
+
 describe("to'qnashuv", () => {
   it('devor bo\'ylab sirg\'anadi', () => {
     const wall: Rect = { x: 0, z: -2, w: 20, d: 0.2 }
@@ -72,7 +136,7 @@ describe("to'qnashuv", () => {
   })
 
   it('eshikdan xonaga kiradi', () => {
-    const m = run(at(SPAWN.x, SPAWN.z), forward, 0, 1.2, 60, OBSTACLES)
+    const m = run(at(SPAWN.x, SPAWN.z), forward, 0, 1.6, 60, OBSTACLES)
     expect(m.z).toBeLessThan(HOUSE.maxZ - 0.5)
   })
 
@@ -89,7 +153,7 @@ describe("to'qnashuv", () => {
         const angle = random() * Math.PI * 2
         run(m, { x: Math.cos(angle), y: Math.sin(angle) }, 0, 0.5, fps, OBSTACLES)
         for (const o of OBSTACLES) expect(gap(m, o)).toBeGreaterThan(MOVE.radius - 0.02)
-        expect(m.x > YARD.minX && m.x < YARD.maxX && m.z > HOUSE.minZ && m.z < YARD.maxZ).toBe(true)
+        expect(m.x > YARD.minX && m.x < YARD.maxX && m.z > YARD.minZ && m.z < YARD.maxZ).toBe(true)
       }
     }
   })
@@ -104,12 +168,12 @@ describe("to'qnashuv", () => {
     for (let q = 0; q < queue.length; q++) {
       const [i, j] = queue[q]!
       for (const [a, b] of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]] as [number, number][]) {
-        if (Math.abs(a) > 60 || Math.abs(b) > 100 || seen.has(key(a, b)) || !free(a / 10, b / 10)) continue
+        if (Math.abs(a) > 120 || b < -130 || b > 180 || seen.has(key(a, b)) || !free(a / 10, b / 10)) continue
         seen.add(key(a, b))
         queue.push([a, b])
       }
     }
-    for (const o of [...Object.values(FURNITURE), ...Object.values(YARD_ITEMS)]) {
+    for (const o of [...Object.values(FURNITURE), ...Object.values(YARD_ITEMS), ...TREES.map((t) => ({ ...t, w: 0.6, d: 0.6 }))]) {
       expect(queue.some(([i, j]) => gap(at(i / 10, j / 10), o) < 0.5)).toBe(true)
     }
   })

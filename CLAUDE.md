@@ -5,10 +5,8 @@ Foydalanuvchi bilan o'zbek tilida (lotin) gaplash. To'liq reja va baza sxemasi: 
 ## Holat
 
 - 0-bosqich: tasdiqlandi (2026-12-29).
-- 1-bosqich qayta ishlanmoqda: uchinchi shaxs kamerasi va joystik (2-bosqich boshlanmaydi).
-  - A qadam (kamera, joystik, to'qnashuv): tayyor, foydalanuvchi telefonda sinashi va tasdig'i kutilmoqda.
-  - B qadam (tasdiqdan keyin): run/jump animatsiyalari, sakrash va harakat tugmalari, yangi sahna, to'liq ekran, 5 Hz snapshot, hujjatlardagi eski kamera/boshqaruv qarorlarini almashtirish.
-- Quyidagi "Yo'l topish" va `mover` qarorlari eskirgan, B qadamda almashtiriladi.
+- 1-bosqich: qayta ishlandi (uchinchi shaxs kamerasi, joystik, yangi sahna). A va B qadam tayyor, foydalanuvchi telefonda sinashi kutilmoqda. Haqiqiy telefonda FPS hali tasdiqlanmagan.
+- Keyingi: foydalanuvchi "davom et" desa, 2-bosqich (Supabase, ro'yxatdan o'tish, juftlik kodi, RLS).
 
 ## Buyruqlar
 
@@ -24,11 +22,11 @@ Foydalanuvchi bilan o'zbek tilida (lotin) gaplash. To'liq reja va baza sxemasi: 
 ## Qat'iy talablar
 
 - TypeScript strict. Interfeys matnlari faqat `src/texts/uz.ts` da.
-- Personajlar faqat `src/characters/registry.ts` da. Animatsiyalar: idle, walk, sit, hug, wave. Dizayn original.
+- Personajlar faqat `src/characters/registry.ts` da. Animatsiyalar: idle, walk, run, jump, sit, hug, wave. Dizayn original.
 - Pozitsiya faqat Broadcast orqali, ko'pi bilan 10 Hz, faqat harakatda, bazaga yozilmaydi.
 - Barcha jadvallarda RLS, kanallar private. service_role / secret kalit frontendga tushmaydi.
 - Fizika dvigateli va real vaqtli og'ir soyalar yo'q. DPR cheklangan, takroriy obyektlar instancing bilan.
-- 30+ FPS (o'rtacha Android), birinchi yuklanish < 10 MB. Tugmalar ≥ 44px, safe-area, vertikal ekran.
+- 30+ FPS (o'rtacha Android), birinchi yuklanish < 10 MB. Tugmalar ≥ 44px, safe-area, gorizontal ekran asosiy, vertikal ham ishlaydi.
 
 ## Qarorlar
 
@@ -36,9 +34,16 @@ Foydalanuvchi bilan o'zbek tilida (lotin) gaplash. To'liq reja va baza sxemasi: 
 - Biri juftlikdan chiqsa, umumiy ma'lumot tasdiqdan keyin ikkalasi uchun o'chadi.
 - 1-versiyada email tasdiqlash o'chiq, parolni email orqali tiklash yo'q.
 - Versiyalar aniq qotiriladi (`docs/REJA.md`, 1-bo'lim). React 19.4 ga R3F qo'llamaguncha o'tilmaydi.
-- Yo'l topish: to'r ustida A*, ko'rish chizig'i aniq hisoblanadi, fizikasiz. To'siqlar `src/world/layout.ts` da.
-- Uy va hovli bitta birlashtirilgan geometriya (`mergeParts`), takroriy narsalar `Instances`. Soya: yerdagi yumshoq dog'.
-- Kadrda o'zgaradigan pozitsiya `mover` obyektida (`src/stores/player.ts`), React state'da emas.
+- Boshqaruv: chapda suzuvchi joystik (10% o'lik zona, oz surilsa yurish, ko'p surilsa yugurish), o'ng yarmida kamera, pastda o'ngda sakrash va harakat tugmasi. Kompyuterda WASD, Shift, Space, E, sichqonchani bosib sudrash, g'ildirak. Bosib yurish va yo'l topish yo'q.
+- Kirish `src/input/input.ts` da jamlanadi; blur, pagehide va pointercancel hammasini nolga qaytaradi.
+- Kamera (`src/game/orbit.ts`): personaj orqasida, to'siqda darhol yaqinlashadi, xonada qisqaroq, yugurganda sekin orqaga o'tadi, juda yaqinda personaj xiralashadi.
+- To'qnashuv (`src/game/collision.ts`): doira va to'g'ri to'rtburchaklar, sirg'anish bilan. To'siqlar istalgan balandlikda to'sadi, ustiga chiqib bo'lmaydi. Kamera uchun alohida `CAMERA_BLOCKERS` (tom, shift, daraxt shoxlari). Yangi narsa qo'shilsa, `src/world/layout.ts` ga yoziladi va testlar kamera ichiga kirmasligini tekshiradi.
+- Harakat FPS'ga bog'liq emas: aniq integrallash, 1/60 s dan katta qadam bo'linadi.
+- Animatsiya: model `AnimationState` (nom, tezlik, vy) oladi, idle/walk/run ni o'zi aralashtiradi. Qadam uzunligi `src/game/gait.ts` da, tovon sirpanmaydi. GLB'da ham shu shartnoma ishlatiladi.
+- Tarmoq uchun holat: `playerSnapshots` (`src/game/snapshot.ts`), sekundiga ko'pi bilan 5 marta va faqat o'zgarganda.
+- Sahna: qimirlamaydigan qismlar `mergeParts` bilan birlashtirilgan, takroriy narsalar `Instances`. Yorug'lik rangga singdirilgan (`Shade`), xona `bakedMaterial` bilan. Soya: yerdagi yumshoq dog'.
+- Kadrda o'zgaradigan holat `motion` va `orbit` obyektlarida (`src/stores/player.ts`), React state'da emas.
+- Gorizontal ekran asosiy, vertikal ham ishlaydi. To'liq ekran tugmasi brauzer qo'llamasa ko'rinmaydi.
 - `TestPanel` vaqtinchalik: personaj tanlash 2-bosqichda ro'yxatdan o'tishga ko'chadi, panel olib tashlanadi.
 - Juftlik `accept_invite` ichida yaratiladi; 2 kishi chegarasi baza cheklovi bilan ta'minlanadi.
 - Gul o'sishi vaqt belgilaridan hisoblanadi, cron yo'q.
