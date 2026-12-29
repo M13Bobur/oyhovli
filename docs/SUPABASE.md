@@ -40,7 +40,7 @@ Taxminan 10 daqiqa. Hammasi bepul tarifda.
 
 ## 5. Ishga tushirish
 
-`.env` faqat build paytida o'qiladi, shuning uchun qayta build qilish kerak:
+`.env` faqat build paytida o'qiladi, shuning uchun qayta build qilish kerak. Telefon serveri ishlab turgan bo'lsa, `npm run build` yetarli, aks holda:
 
 ```powershell
 npm run telefon
