@@ -1,4 +1,4 @@
-import { DOOR, FURNITURE as F, HOUSE, WALLS, type Rect } from './layout'
+import { DOOR, FURNITURE as F, HOUSE, WALL_HEIGHT as HEIGHT, WALLS, type Rect } from './layout'
 import { mergeParts, vertexColorMaterial, type Part } from './geometry'
 
 const C = {
@@ -7,8 +7,6 @@ const C = {
   pink: '#f3b1ac', pinkDark: '#e4918f', mint: '#a8d9c7', mintDark: '#7fbda8', lilac: '#c9b8e6',
   lilacDark: '#ad99d3', cream: '#fff4e0', sky: '#bfe4f2', yellow: '#f8d98a', leaf: '#8fc07e',
 }
-
-const HEIGHT = { back: 2.2, left: 2.2, right: 0.75, front: 0.5 }
 
 function wall(r: Rect, height: number, color: string): Part[] {
   return [

@@ -1,37 +1,78 @@
-import type { Point } from './navigation'
+import { MOVE } from '../config/game'
+import type { Rect } from '../world/layout'
+import { clamp, turnTowards } from './angles'
+import { pushOut } from './collision'
 
-export interface Mover extends Point {
-  /** Y o'qi atrofidagi burchak; 0 — kameraga (+Z) qaragan. */
+export interface Motion {
+  x: number
+  y: number
+  z: number
+  vx: number
+  vy: number
+  vz: number
+  /** Y o'qi atrofidagi burchak; 0 — +Z tomonga qaragan. */
   heading: number
-  path: Point[]
 }
 
-/** Harakatlanuvchini yo'l bo'ylab suradi. Hali yurayotgan bo'lsa `true` qaytaradi. */
-export function advance(m: Mover, speed: number, turnSharpness: number, dt: number): boolean {
-  let left = speed * dt
-  while (left > 0) {
-    const next = m.path[0]
-    if (!next) break
-    const dx = next.x - m.x
-    const dz = next.z - m.z
-    const distance = Math.hypot(dx, dz)
-    if (distance > 1e-4) m.heading = turnTowards(m.heading, Math.atan2(dx, dz), turnSharpness * dt)
-    if (distance <= left) {
-      m.x = next.x
-      m.z = next.z
-      m.path.shift()
-      left -= distance
-    } else {
-      m.x += (dx / distance) * left
-      m.z += (dz / distance) * left
-      left = 0
+/** Kamera burchagiga nisbatan kirish. x — o'ngga, y — oldinga, uzunligi 0..1. */
+export interface MoveInput {
+  x: number
+  y: number
+}
+
+/** Joystik surilishini tezlikka aylantiradi: oz surilsa yurish, oxirigacha surilsa yugurish. */
+export function speedFor(push: number): number {
+  if (push <= 0) return 0
+  if (push <= MOVE.walkPush) return MOVE.walkSpeed * Math.max(0.35, push / MOVE.walkPush)
+  const t = clamp((push - MOVE.walkPush) / (0.95 - MOVE.walkPush), 0, 1)
+  return MOVE.walkSpeed + (MOVE.runSpeed - MOVE.walkSpeed) * t
+}
+
+export const horizontalSpeed = (m: Motion): number => Math.hypot(m.vx, m.vz)
+
+export function stepMotion(
+  m: Motion,
+  input: MoveInput,
+  cameraYaw: number,
+  dt: number,
+  colliders: readonly Rect[],
+): void {
+  const push = Math.min(1, Math.hypot(input.x, input.y))
+  const speed = speedFor(push)
+  let targetX = 0
+  let targetZ = 0
+  if (speed > 0) {
+    const sin = Math.sin(cameraYaw)
+    const cos = Math.cos(cameraYaw)
+    targetX = ((cos * input.x - sin * input.y) / push) * speed
+    targetZ = ((-sin * input.x - cos * input.y) / push) * speed
+  }
+  const rate = speed > 0 ? MOVE.acceleration : MOVE.deceleration
+
+  // Tezlik formulasi aniq integrallanadi, natija FPS'ga bog'liq emas.
+  const steps = Math.max(1, Math.ceil(dt / MOVE.maxStep - 1e-6))
+  const h = dt / steps
+  const keep = Math.exp(-rate * h)
+  const travel = (1 - keep) / rate
+  for (let i = 0; i < steps; i++) {
+    const { x, z } = m
+    m.x += targetX * h + (m.vx - targetX) * travel
+    m.z += targetZ * h + (m.vz - targetZ) * travel
+    m.vx = targetX + (m.vx - targetX) * keep
+    m.vz = targetZ + (m.vz - targetZ) * keep
+    if (!pushOut(m, MOVE.radius, colliders)) {
+      m.x = x
+      m.z = z
+      m.vx = m.vz = 0
+    }
+
+    m.y += m.vy * h - (MOVE.gravity * h * h) / 2
+    m.vy -= MOVE.gravity * h
+    if (m.y <= 0) {
+      m.y = 0
+      m.vy = 0
     }
   }
-  return m.path.length > 0
-}
-
-/** Eng qisqa tomonga silliq burilish. */
-export function turnTowards(from: number, to: number, amount: number): number {
-  const diff = Math.atan2(Math.sin(to - from), Math.cos(to - from))
-  return from + diff * (1 - Math.exp(-amount))
+  if (speed === 0 && horizontalSpeed(m) < 0.02) m.vx = m.vz = 0
+  if (speed > 0) m.heading = turnTowards(m.heading, Math.atan2(targetX, targetZ), MOVE.turnSharpness * dt)
 }

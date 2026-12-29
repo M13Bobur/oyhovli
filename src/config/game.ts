@@ -1,12 +1,49 @@
 export const GAME = {
-  walkSpeed: 2.1,
-  /** Kameraning yon burchagi; harakat ko'rsatganda personaj shu tomonga qaraydi. */
-  cameraYaw: 0.3,
-  turnSharpness: 12,
-  playerRadius: 0.3,
-  navCell: 0.25,
-  /** Barmoq shuncha pikseldan ko'p siljisa, bosish hisoblanmaydi. */
-  tapTolerancePx: 14,
   minDpr: 1,
   maxDpr: 1.5,
 } as const
+
+export const MOVE = {
+  walkSpeed: 1.6,
+  runSpeed: 3.8,
+  /** Joystik shu ulushgacha surilsa yurish, undan ko'p bo'lsa yugurishga o'tadi. */
+  walkPush: 0.7,
+  /** Tezlikka intilish tezkorligi, 1/s. */
+  acceleration: 9,
+  deceleration: 13,
+  turnSharpness: 11,
+  gravity: 18,
+  radius: 0.3,
+  /** Bitta hisob qadami, soniya. Radiusdan ancha kichik siljish beradi. */
+  maxStep: 1 / 60,
+} as const
+
+export const CAMERA = {
+  /** Qarash nuqtasining yerdan balandligi: yelkadan biroz yuqori. */
+  focusHeight: 1.2,
+  startPitch: 0.3,
+  minPitch: -0.2,
+  maxPitch: 1.15,
+  startDistance: 3.8,
+  minDistance: 1.7,
+  maxDistance: 6.5,
+  indoorScale: 0.68,
+  /** Kamera atrofidagi bo'sh joy; yaqin kesish tekisligidan katta bo'lishi shart. */
+  radius: 0.2,
+  minHeight: 0.25,
+  followSharpness: 14,
+  easeOutSharpness: 3.5,
+  /** 1 piksel sudrashga radian, sezgirlik 1 bo'lganda. */
+  radiansPerPixel: 0.0052,
+  /** Yugurganda orqaga qaytish tezligi va qo'l olingandan keyingi kutish. */
+  driftRate: 0.7,
+  driftDelay: 0.8,
+  driftMinSpeed: 2.2,
+  /** Shu masofadan yaqinda personaj xiralasha boshlaydi va butunlay yo'qoladi. */
+  fadeStart: 1.25,
+  fadeEnd: 0.65,
+  fovLandscape: 52,
+  fovPortrait: 66,
+} as const
+
+export const JOYSTICK = { radiusPx: 56, deadZone: 0.1 } as const

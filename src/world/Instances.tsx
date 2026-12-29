@@ -8,7 +8,7 @@ interface Props {
   renderOrder?: number
 }
 
-/** Takroriy obyektlar. Bosishni ushlamaydi, bosish ostidagi yerga o'tadi. */
+/** Takroriy obyektlar bitta chizish buyrug'ida. */
 export function Instances({ geometry, material, matrices, renderOrder = 0 }: Props) {
   const ref = useRef<InstancedMesh>(null)
   useLayoutEffect(() => {
@@ -23,7 +23,6 @@ export function Instances({ geometry, material, matrices, renderOrder = 0 }: Pro
       ref={ref}
       args={[geometry, material, matrices.length]}
       renderOrder={renderOrder}
-      raycast={() => null}
     />
   )
 }

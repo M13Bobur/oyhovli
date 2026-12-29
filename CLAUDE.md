@@ -5,8 +5,10 @@ Foydalanuvchi bilan o'zbek tilida (lotin) gaplash. To'liq reja va baza sxemasi: 
 ## Holat
 
 - 0-bosqich: tasdiqlandi (2026-12-29).
-- 1-bosqich: tayyor, foydalanuvchi telefonda tekshirishi va "davom et" deyishi kutilmoqda. Haqiqiy telefonda FPS hali o'lchanmagan.
-- Keyingi: 2-bosqich (Supabase, ro'yxatdan o'tish, juftlik kodi, RLS).
+- 1-bosqich qayta ishlanmoqda: uchinchi shaxs kamerasi va joystik (2-bosqich boshlanmaydi).
+  - A qadam (kamera, joystik, to'qnashuv): tayyor, foydalanuvchi telefonda sinashi va tasdig'i kutilmoqda.
+  - B qadam (tasdiqdan keyin): run/jump animatsiyalari, sakrash va harakat tugmalari, yangi sahna, to'liq ekran, 5 Hz snapshot, hujjatlardagi eski kamera/boshqaruv qarorlarini almashtirish.
+- Quyidagi "Yo'l topish" va `mover` qarorlari eskirgan, B qadamda almashtiriladi.
 
 ## Buyruqlar
 

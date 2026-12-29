@@ -1,12 +1,18 @@
+import { useEffect } from 'react'
+import { attachInput } from './input/input'
 import { GameCanvas } from './scene/GameCanvas'
-import { Hud } from './ui/Hud'
+import { Joystick } from './ui/Joystick'
+import { LookArea } from './ui/LookArea'
 import { TestPanel } from './ui/TestPanel'
 
 export function App() {
+  useEffect(() => attachInput(), [])
   return (
     <main>
       <GameCanvas />
-      <Hud />
+      <LookArea>
+        <Joystick />
+      </LookArea>
       <TestPanel />
     </main>
   )

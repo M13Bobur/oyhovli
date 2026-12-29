@@ -11,50 +11,89 @@
 html, body, #root, main { height: 100%; margin: 0; }
 
 body {
+  position: fixed;
+  inset: 0;
   overflow: hidden;
   overscroll-behavior: none;
-  background: #cfe3b4;
+  background: #cfe8f2;
   -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  touch-action: none;
   user-select: none;
   -webkit-user-select: none;
 }
 
 main { position: relative; height: 100dvh; }
 
-.scene { position: absolute !important; inset: 0; touch-action: none; }
+.scene { position: absolute !important; inset: 0; pointer-events: none; }
 
 .no-webgl { padding: 40vh 24px 0; text-align: center; font-size: 1.1rem; }
 
-.hud {
+.look-area { position: absolute; inset: 0; touch-action: none; }
+
+.joystick-zone {
   position: absolute;
-  inset: 0 0 auto;
-  padding: calc(env(safe-area-inset-top) + 14px) 16px 0;
-  text-align: center;
+  left: 0;
+  bottom: 0;
+  width: 50%;
+  height: 70%;
+  touch-action: none;
+}
+
+.joystick {
+  position: absolute;
+  left: calc(env(safe-area-inset-left) + 92px);
+  top: calc(100% - env(safe-area-inset-bottom) - 92px);
+  width: 112px;
+  height: 112px;
+  margin: -56px 0 0 -56px;
+  border: 3px solid rgb(255 250 240 / 0.75);
+  border-radius: 50%;
+  background: rgb(90 66 56 / 0.14);
+  opacity: 0.6;
   pointer-events: none;
 }
 
-.hud h1 { margin: 0; font-size: 1.35rem; font-weight: 800; letter-spacing: 0.01em; }
+.joystick-zone[data-active] .joystick { opacity: 1; }
 
-.hud p {
-  display: inline-block;
-  margin: 8px 0 0;
-  padding: 8px 16px;
-  border-radius: 999px;
+.joystick-knob {
+  position: absolute;
+  inset: 27px;
+  border-radius: 50%;
   background: var(--paper);
-  font-weight: 600;
 }
 
 .panel {
   position: absolute;
-  inset: auto 0 0;
+  top: calc(env(safe-area-inset-top) + 10px);
+  left: calc(env(safe-area-inset-left) + 10px);
+  right: calc(env(safe-area-inset-right) + 10px);
   display: grid;
-  gap: 8px;
-  padding: 0 max(12px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 14px)
-    max(12px, env(safe-area-inset-left));
+  gap: 6px;
   pointer-events: none;
 }
 
-.row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+.fps, .slider {
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: rgb(255 250 240 / 0.85);
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.slider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  max-width: 360px;
+  pointer-events: auto;
+}
+
+.slider input { flex: 1; min-width: 0; height: 32px; accent-color: var(--accent); touch-action: none; }
 
 button {
   min-width: 44px;
